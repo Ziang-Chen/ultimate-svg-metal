@@ -149,3 +149,6 @@ body{background:radial-gradient(ellipse at 30% -20%,#192530 0,transparent 55%),#
 .chart svg{width:100%;height:100%;overflow:visible}.chart svg path{fill:none;stroke:var(--series);stroke-width:1.7}.chart svg circle{fill:var(--series);stroke:none}.chart svg .gridline{stroke:#323b46;stroke-width:1;vector-effect:non-scaling-stroke}
 .time-axis{margin:7px 0 0 3em;font:10px var(--mono)}#telemetryStatus:empty{display:none}#telemetryStatus{margin-top:6px}
 #queueWrap{position:relative}
+
+.example-picker { display: grid; gap: 3px; flex: none; color: var(--muted); font-size: .72rem; }
+.example-picker select { color-scheme: dark; color: #e6edf3; background: #212830; border: 1px solid #3d444d; border-radius: 6px; padding: 4px 6px; font: inherit; font-size: .8rem; }

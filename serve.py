@@ -301,6 +301,7 @@ async def lifespan(app):
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 app.mount("/assets", StaticFiles(directory=ROOT / "assets", check_dir=False), name="assets")
+app.mount("/examples", StaticFiles(directory=ROOT / "examples"), name="examples")
 
 
 @app.get("/")

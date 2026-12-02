@@ -19,6 +19,7 @@ let resultView = "preview";
 let preparing = null;
 let generating = null;
 let revision = 0;
+let exampleRequest = 0;
 let online = null;
 let rawText = "";
 let svgText = "";
@@ -200,7 +201,7 @@ async function responseError(response) {
   } catch {}
   return "Request failed (HTTP " + response.status + " ).";
 }
-async function prepare(cachedSVG = "") {
+async function prepare(savedExample) {
   const ticket = ++revision;
   preparing?.abort();
   const controller = new AbortController();
@@ -208,7 +209,7 @@ async function prepare(cachedSVG = "") {
   revoke(preparedURL); preparedURL = ""; preparedPNG = null; inputFrame = null;
   clearResult(); showInput();
   if (!file) { controls(); return; }
-  notice(cachedSVG ? "" : "Preparing model input…", "busy");
+  notice(savedExample ? "" : "Preparing model input…", "busy");
   const data = new FormData();
   data.append("image", file); data.append("resolution", resolution);
   try {
@@ -225,9 +226,9 @@ async function prepare(cachedSVG = "") {
     inputFrame = {width, height, resolution, left, top, fitWidth, fitHeight};
     preparedPNG = blob; preparedURL = URL.createObjectURL(blob);
     dimensions = width + " × " + height;
-    if (cachedSVG) {
-      rawText = cachedSVG; installSVG(cachedSVG);
-      outputInfo = "Saved M5 run · 1,573 tokens · 67.0 tok/s decode · 41.2 s";
+    if (savedExample) {
+      rawText = savedExample.svg; installSVG(rawText);
+      outputInfo = "Saved M5 run · " + savedExample.run;
     } else { notice("Model input ready.", "ok"); }
   } catch (err) {
     if (ticket === revision && !controller.signal.aborted) notice(err.message, "error");
@@ -235,25 +236,34 @@ async function prepare(cachedSVG = "") {
     if (ticket === revision) { preparing = null; showInput(); showResult(); }
   }
 }
-async function chooseFile(next, cachedSVG = "") {
+async function chooseFile(next, savedExample = null) {
   if (!next) return;
   if (generating) { notice("Stop this job before replacing its input.", "busy"); return; }
   if (next.size > 32 * 1024 * 1024) { notice("The image exceeds 32 MB. Choose a smaller file.", "error"); return; }
   revoke(originalURL);
   file = next; originalURL = URL.createObjectURL(next); dimensions = ""; sourceView = "original"; resultView = "preview";
-  await prepare(cachedSVG);
+  byId("example").value = savedExample?.path || "";
+  await prepare(savedExample);
 }
 async function useExample() {
+  const picker = byId("example");
+  const option = picker.selectedOptions[0];
+  if (!option?.value || generating) return;
+  const path = option.value;
+  const request = ++exampleRequest;
   const ticket = revision;
   try {
-    const [png, svg] = await Promise.all([fetch("/assets/tangerine-cat.png"), fetch("/assets/tangerine-cat.svg")]);
-    if (!png.ok) throw new Error("The example could not be loaded.");
-    const blob = await png.blob();
-    const text = svg.ok ? await svg.text() : "";
-    if (revision !== ticket || generating) return;
-    await chooseFile(new File([blob], "tangerine-cat.png", {type: "image/png"}), text);
+    const [png, svg] = await Promise.all([fetch(path + ".png"), fetch(path + ".svg")]);
+    if (!png.ok || !svg.ok) throw new Error("The example could not be loaded.");
+    const [blob, source] = await Promise.all([png.blob(), svg.text()]);
+    if (request !== exampleRequest || revision !== ticket || generating) return;
+    const filename = path.split("/").pop() + ".png";
+    await chooseFile(new File([blob], filename, {type: "image/png"}), {path, svg: source, run: option.dataset.run});
   } catch (err) {
-    if (revision === ticket) notice(err.message, "error");
+    if (request === exampleRequest && revision === ticket) {
+      picker.value = "";
+      notice(err.message, "error");
+    }
   }
 }
 async function generate() {
@@ -371,7 +381,7 @@ async function health() {
 }
 byId("upload").onclick = () => filePicker.click();
 filePicker.onchange = () => { const next = filePicker.files[0]; filePicker.value = ""; chooseFile(next); };
-byId("example").onclick = useExample;
+byId("example").onchange = useExample;
 byId("generate").onclick = generate;
 temperatureRange.oninput = () => { temperatureField.value = temperatureRange.value; };
 temperatureField.onkeydown = (event) => {
