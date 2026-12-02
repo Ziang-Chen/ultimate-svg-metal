@@ -1,0 +1,398 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2006" height="1208" viewBox="0 0 2006 1208" overflow="hidden">
+<defs><clipPath id="svg-canvas-crop" clipPathUnits="userSpaceOnUse"><rect width="2006" height="1208"/></clipPath></defs>
+<g clip-path="url(#svg-canvas-crop)"><g transform="translate(0 -399.72749391727) scale(1.958984375 1.9594484995945)">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <circle id="star-marker" r="5" fill="white" stroke="black" cy="204" stroke-width="2"/>
+    <circle id="plot-dot" r="2" cy="204"/>
+    <path id="puzzle-piece" d="M0 208 4 204H9L12 208 9 211 12 215 9 219H4L0 215 4 211Z" fill="white" stroke="black" stroke-linejoin="round" stroke-width="2"/>
+    <g id="database-icon" fill="white" stroke="black" stroke-width="1">
+      <path d="M0 208V222C0 228 19 228 19 222V208Z"/>
+      <ellipse cx="9" cy="208" rx="9" ry="4"/>
+      <path d="M0 213C0 218 19 218 19 213M0 217C0 223 19 223 19 217M0 222C0 227 19 227 19 222" fill="none"/>
+      <path d="M3 212 6 213M3 216 6 217M3 220 6 221M3 224 6 225" fill="none" stroke-width="1"/>
+    </g>
+    <g id="document-icon" fill="white" stroke="black" stroke-linejoin="round" stroke-width="1">
+      <path d="M0 204H14L23 213V233H0Z"/>
+      <path d="M14 204V213H23M4 214H11M4 218H11M4 222H11M4 226H11M4 230H11" fill="none" stroke-width="1"/>
+    </g>
+    <g id="scales-icon" fill="white" stroke="black" stroke-linejoin="round" stroke-width="2">
+      <path d="M0 220 20 210 33 220Z"/>
+      <circle cx="20" cy="220" r="3"/>
+      <path d="M-5 232H39M1 230 5 224 9 230ZM28 230 32 224 36 230Z"/>
+    </g>
+    <g id="die-icon" fill="white" stroke="black" stroke-width="2">
+      <path d="M0 220C0 209 33 204 39 220V245C39 257 0 257 0 245Z"/>
+      <path d="M0 220C7 209 31 209 39 220M20 210V220L5 230M20 220 34 230M20 220V232" fill="none"/>
+      <circle cx="20" cy="232" r="4" fill="white"/>
+    </g>
+    <g id="die-stack" fill="white" stroke="black" stroke-width="2">
+      <path d="M0 214V230C0 236 20 236 20 230V214Z"/>
+      <ellipse cx="10" cy="214" rx="10" ry="5"/>
+      <path d="M0 219C0 225 20 225 20 219M0 224C0 230 20 230 20 224M0 228C0 234 20 234 20 228" fill="none"/>
+      <path d="M3 218 6 219M3 222 6 223M3 226 6 227M3 230 6 231" fill="none" stroke-width="1"/>
+    </g>
+    <path id="fit-star" d="M0 200 1 203 5 203 2 205 3 208 0 206-3 208-2 205-5 203-1 203Z"/>
+  </defs>
+
+  <g id="background">
+    <path d="M0 204H1024V820H0Z" fill="white"/>
+  </g>
+
+  <g id="heading" font-size="8">
+    <text x="512" y="255" text-anchor="middle" font-family="Times New Roman,serif" font-size="17" font-weight="bold" data-ocr="DataDecide: How to Predict Best Pretraining Data with Small Experiments">DataDecide: How to Predict Best Pretraining Data with Small Experiments</text>
+    <path d="M39 262H935" fill="none" stroke="black" stroke-width="2"/>
+  </g>
+
+  <g id="target-balance" stroke="black" stroke-linejoin="round" stroke-linecap="round" fill="white" stroke-width="3">
+    <path d="M68 286 121 302M72 287 65 305H84L76 289M115 301 107 319H126L118 303" fill="none"/>
+    <path d="M64 306C65 319 83 319 85 306ZM107 320C108 333 125 333 127 320Z"/>
+    <path d="M92 297V327M88 327H97L101 331V335H83V331Z"/>
+    <rect x="80" y="335" width="26" height="5" rx="2"/>
+    <circle cx="95" cy="294" r="5"/>
+  </g>
+
+  <g id="predictor-idea" stroke="black" fill="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">
+    <path d="M280 333C270 328 265 317 268 305 271 293 281 286 293 287 306 287 315 297 315 310 315 319 311 327 304 332Z"/>
+    <path d="M301 296C310 302 312 314 305 323" fill="none"/>
+    <path d="M276 290 270 297 275 300 279 295 283 299 280 303 283 306 290 300 285 295 281 298 277 294 280 291Z"/>
+    <path d="M268 283V288M265 286H270M280 280V285M278 283H283M275 304V309M273 307H277" fill="none" stroke-width="2"/>
+    <path d="M275 332H306C309 332 312 335 312 338H270C270 335 272 332 275 332Z"/>
+    <rect x="269" y="338" width="46" height="5" rx="2"/>
+  </g>
+
+  <g id="target-dataset-panel" font-size="8">
+    <rect x="42" y="367" width="106" height="338" rx="18" fill="white" stroke="#ff2b9b" stroke-width="1"/>
+    <g font-family="Arial,sans-serif" font-style="italic" fill="#ff2b9b">
+      <text x="95" y="360" text-anchor="middle" font-size="20" data-ocr="Targets">Targets</text>
+      <text x="59" y="400" font-size="17" font-weight="bold" data-ocr="Best">Best</text>
+      <text x="59" y="420" font-size="17" font-weight="bold" data-ocr="Data:">Data:</text>
+      <text x="59" y="440" font-size="16" data-ocr="1. DOLMo">1. <tspan font-style="normal">DOL</tspan><tspan baseline-shift="sub" font-style="normal" font-size="12">Mo</tspan></text>
+      <text x="59" y="460" font-size="16" data-ocr="2. DCLM">2. <tspan font-style="normal">DCL</tspan><tspan baseline-shift="sub" font-style="normal" font-size="12">M</tspan></text>
+      <text x="59" y="480" font-size="16" data-ocr="3. ...">3. ...</text>
+    </g>
+    <use href="#document-icon" x="106" y="186"/>
+    <use href="#database-icon" x="122" y="198"/>
+    <use href="#scales-icon" x="74" y="288"/>
+    <use href="#die-model" x="68" y="352"/>
+    <g id="seed-puzzle" stroke="black" stroke-linejoin="round" stroke-width="2">
+      <path d="M68 568 92 555 117 568V595Q117 600 112 602L95 612Q92 613 88 612L71 602Q68 600 68 595Z" fill="black"/>
+      <path d="M68 568 92 583 117 568M92 583V612" fill="none" stroke="white"/>
+      <ellipse cx="92" cy="568" rx="4" ry="4" fill="white" stroke="none"/>
+      <path d="M80 585C75 584 78 592 82 593 86 592 84 586 80 585ZM108 585C104 585 103 592 106 593 110 592 112 585 108 585ZM74 590C70 590 71 597 75 599 79 598 77 592 74 590ZM110 595C106 595 104 601 106 603 110 602 113 595 110 595ZM102 600C99 600 97 606 99 608 102 607 105 600 102 600Z" fill="white" stroke="none"/>
+    </g>
+    <use href="#scales-icon" x="72" y="428"/>
+    <g font-family="Arial,sans-serif" font-size="14" fill="#ff2b9b" text-anchor="middle">
+      <text x="95" y="551" data-ocr="Evaluation">Evaluation</text>
+      <text x="92" y="627" data-ocr="Seeds">Seeds</text>
+      <text x="95" y="695" data-ocr="Large Scale">Large Scale</text>
+    </g>
+  </g>
+
+  <g id="predictors-heading" font-size="8">
+    <text x="295" y="360" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#ff2b9b" data-ocr="Predictions">Predictions</text>
+    <rect x="238" y="367" width="107" height="338" rx="18" fill="white" stroke="#ff2b9b" stroke-width="1"/>
+    <g font-family="Arial,sans-serif" font-style="italic" fill="#ff2b9b">
+      <text x="255" y="400" font-size="17" font-weight="bold" data-ocr="Best">Best</text>
+      <text x="255" y="420" font-size="17" font-weight="bold" data-ocr="Data:">Data:</text>
+      <text x="255" y="440" font-size="16" data-ocr="1. DCLMo">1. <tspan font-style="normal">DCL</tspan><tspan baseline-shift="sub" font-style="normal" font-size="12">Mo</tspan></text>
+      <text x="255" y="460" font-size="16" data-ocr="2. DOLMo">2. <tspan font-style="normal">DOL</tspan><tspan baseline-shift="sub" font-style="normal" font-size="12">Mo</tspan></text>
+      <text x="255" y="480" font-size="16" data-ocr="3. ...">3. ...</text>
+    </g>
+    <use href="#document-icon" x="304" y="186"/>
+    <use href="#database-icon" x="319" y="198"/>
+    <use href="#scales-icon" x="272" y="299"/>
+    <use href="#die-model" x="266" y="323"/>
+    <g id="question-marks" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="#ed439b">
+      <text x="164" y="473" data-ocr="?">?</text>
+      <path d="M166 472C166 457 177 447 192 447 208 447 220 457 220 471 220 483 212 488 204 495 200 499 199 504 199 511H188C187 500 189 494 197 487 204 481 209 477 209 470 209 463 202 458 193 458 183 458 178 464 178 473Z"/>
+      <rect x="186" y="518" width="13" height="13" rx="1"/>
+      <rect x="175" y="543" width="36" height="9" rx="1"/>
+      <rect x="175" y="555" width="36" height="9" rx="1"/>
+    </g>
+    <g font-family="Arial,sans-serif" font-size="14" fill="#ff2b9b" text-anchor="middle">
+      <text x="291" y="565" data-ocr="(Proxy)">(Proxy)</text>
+      <text x="291" y="581" data-ocr="Evaluation">Evaluation</text>
+      <text x="291" y="655" data-ocr="Smaller">Smaller</text>
+      <text x="291" y="672" data-ocr="Scale(s)">Scale(s)</text>
+    </g>
+    <g id="small-puzzle-pieces">
+      <use href="#puzzle-piece" transform="translate(267 500) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(276 500) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(285 500) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(295 500) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(304 500) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(267 510) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(276 510) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(285 510) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(295 510) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(304 510) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(268 520) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(277 520) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(286 520) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(295 520) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(304 520) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(268 530) scale(.45)"/>
+      <use href="#puzzle-piece" x="276" y="417" transform="translate(0 206) scale(1 .68)"/>
+      <use href="#puzzle-piece" x="291" y="417" transform="translate(0 206) scale(1 .68)"/>
+      <use href="#puzzle-piece" x="304" y="417" transform="translate(0 206) scale(1 .68)"/>
+      <use href="#puzzle-piece" transform="translate(268 530) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(277 530) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(285 530) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(295 530) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(304 530) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(268 540) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(277 540) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(285 540) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(295 540) scale(.45)"/>
+      <use href="#puzzle-piece" transform="translate(304 540) scale(.45)"/>
+    </g>
+  </g>
+
+  <g id="chart-background">
+    <path d="M427 326H791V688H427Z" fill="white"/>
+  </g>
+
+  <g id="confidence-intervals" stroke="none">
+    <path fill="#f3c9e5" opacity=".58" d="M442 520 448 545 454 570 460 592 466 560 472 600 478 625 483 620 483 650 478 666 472 670 466 650 460 630 454 610 448 592 442 570Z"/>
+    <path fill="#f4b9b1" opacity=".6" d="M464 530 480 516 496 504 512 480 512 475 518 500 524 480 530 500 536 480 542 450 548 436 553 450 559 440 565 450 565 520 559 520 559 480 553 500 548 480 542 520 536 530 530 550 524 540 518 560 512 550 506 580 500 600 496 625 490 600 484 610 478 600 472 612 464 592Z"/>
+    <path fill="#f6c58d" opacity=".6" d="M480 520 496 512 512 496 518 480 524 500 530 490 536 500 542 480 548 470 553 480 559 480 565 500 571 500 577 500 583 500 589 500 595 500 601 500 607 500 613 500 619 500 625 500 631 500 637 500V540L631 540 625 540 619 540 613 540 607 540 601 540 595 540 589 540 583 540 577 540 571 540 565 540 559 540 553 540 548 540 542 540 536 540 530 540 524 540 518 540 512 540 506 540 500 540 494 540 488 540 480 540Z"/>
+    <path fill="#f4d88d" opacity=".65" d="M496 512 502 500 508 465 514 500 520 500 526 500 532 500 538 500 544 500 550 500 556 500 562 500 568 500 574 500 580 500 586 500 592 500 598 500 604 500 610 500 616 500 622 500 628 500 634 500V540L628 540 622 540 616 540 610 540 604 540 598 540 592 540 586 540 580 540 574 540 568 540 562 540 556 540 550 540 544 540 538 540 532 540 526 540 520 540 514 540 508 540 502 540 496 540Z"/>
+    <path fill="#b9d9a5" opacity=".58" d="M512 500 518 480 524 500 530 500 536 500 542 500 548 500 554 500 560 500 566 500 572 500 578 500 584 500 590 500 596 500 602 500 608 500 614 500 620 500 626 500 632 500 638 500 644 500 650 500 656 500 662 500 668 500 674 500 680 500 686 500 692 500 698 500 704 500 710 500 716 500 722 500 728 500 734 500 740 500 746 500 752 500 758 500 764 500 770 500 776 500 782 500 788 500 794 500 800 500 806 500 812 500 818 500 824 500 830 500 836 500 842 500 848 500 854 500 860 500 866 500 872 500 878 500 884 500 890 500 896 500 902 500 908 500 914 500 920 500 926 500 932 500 938 500 944 500 950 500 956 500 962 500 968 500 974 500 980 500 986 500 992 500 998 500 1004 500 1010 500 1016 500 1022 500 1028 500 1034 500 1040 500 1046 500 1052 500 1058 500 1064 500 1070 500 1076 500 1082 500 1088 500 1094 500 1100 500 1106 500 1112 500 1118 500 1124 500 1130 500 1136 500 1142 500 1148 500 1154 500 1160 500 1166 500 1172 500 1178 500 1184 500 1190 500 1196 500 1202 500 1208 500 1214 500 1220 500 1226 500 1232 500 1238 500 1244 500 1250 500 1256 500 1262 500 1268 500 1274 500 1280 500 1286 500 1292 500 1298 500 1304 500 1310 500 1316 500 1322 500 1328 500 1334 500 1340 500 1346 500 1352 500 1358 500 1364 500 1370 500 1376 500 1382 500 1388 500 1394 500 1400 500 1426 500 1426 500 1400 500 1400 520 1394 520 1388 520 1382 520 1376 520 1370 520 1364 520 1358 520 1352 520 1346 520 1340 520 1334 520 1328 520 1322 520 1306 520 1301 520 1295 520 1289 520 1283 520 1277 520 1271 520 1265 520 1259 520 1253 520 1246 520 1240 520 1234 520 1228 520 1222 520 1216 520 1210 520 1204 520 1198 520 1192 520 1186 520 1180 520 1174 520 1168 520 1162 520 1156 520 1150 520 1144 520 1138 520 1132 520 1126 520 1120 520 1114 520 1108 520 1102 520 1096 520 1090 520 1084 520 1078 520 1072 520 1066 520 1060 520 1054 520 1048 520 1042 520 1036 520 1030 520 1024 520 1018 520 1012 520 1006 520 1000 520 994 520 988 520 982 520 976 520 970 520 964 520 958 520 952 520 946 520 940 520 934 520 928 520 922 520 916 520 910 520 904 520 898 520 892 520 886 520 880 520 874 520 868 520 862 520 856 520 850 520 844 520 838 520 832 520 826 520 820 520 814 520 808 520 802 520 796 520 790 520 784 520 778 520 772 520 766 520 760 520 754 520 748 520 742 520 736 520 730 520 724 520 718 520 712 520 706 520 700 520 694 520 688 520 682 520 676 520 670 520 664 520 658 520 652 520 646 520 640 520 634 520 628 520 622 520 616 520 610 520 604 520 598 520 592 520 586 520 580 520 574 520 568 520 562 520 556 520 550 520 544 520 538 520 532 520 526 520 520 520 514 520 508 520 502 520 496 520Z" transform="translate(7) scale(.957 1)"/>
+    <path fill="#a4d68b" opacity=".58" d="M530 500 536 480 542 500 548 500 554 500 560 500 566 500 572 500 578 500 584 500 590 500 596 500 602 500 608 500 614 500 620 500 626 500 632 500 638 500 644 500 650 500 656 500 662 500 668 500 674 500 680 500 686 500 692 500 698 500 704 500 710 500 716 500 722 500 728 500 734 500 740 500 746 500 752 500 758 500 764 500 770 500 776 500 782 500 788 500 794 500 800 500 806 500 812 500 818 500 824 500 830 500 836 500 842 500 848 500 854 500 860 500 866 500 872 500 878 500 884 500 890 500 896 500 902 500 908 500 914 500 920 500 926 500 932 500 938 500 944 500 950 500 956 500 962 500 968 500 974 500 980 500 986 500 992 500 998 500 1004 500 1010 500 1016 500 1022 500 1028 500 1034 500 1040 500 1046 500 1052 500 1058 500 1064 500 1070 500 1076 500 1082 500 1088 500 1094 500 1100 500 1106 500 1112 500 1118 500 1124 500 1130 500 1136 500 1142 500 1148 500 1154 500 1160 500 1166 500 1172 500 1178 500 1184 500 1190 500 1196 500 1202 500 1208 500 1214 500 1220 500 1226 500 1232 500 1238 500 1244 500 1250 500 1256 500 1262 500 1268 500 1274 500 1280 500 1286 500 1292 500 1298 500 1304 500 1310 500 1316 500 1322 500 1328 500 1334 500 1340 500 1346 500 1352 500 1358 500 1364 500 1370 500 1376 500 1382 500 1388 500 1394 500 1400 500 1426 500 1426 500 1400 500 1400 520 1394 520 1388 520 1382 520 1376 520 1370 520 1364 520 1358 520 1352 520 1346 520 1340 520 1334 520 1328 520 1322 520 1316 520 1310 520 1304 520 1298 520 1292 520 1286 520 1280 520 1274 520 1268 520 1262 520 1256 520 1250 520 1244 520 1238 520 1232 520 1226 520 1220 520 1214 520 1208 520 1202 520 1196 520 1190 520 1184 520 1178 520 1172 520 1166 520 1160 520 1154 520 1148 520 1142 520 1136 520 1130 520 1124 520 1118 520 1112 520 1106 520 1100 520 1094 520 1088 520 1082 520 1076 520 1070 520 1064 520 1058 520 1052 520 1046 520 1040 520 1034 520 1028 520 1022 520 1016 520 1010 520 1004 520 998 520 992 520 986 520 980 520 974 520 968 520 962 520 956 520 950 520 944 520 938 520 932 520 926 520 920 520 914 520 908 520 902 520 896 520 890 520 884 520 878 520 872 520 866 520 860 520 854 520 848 520 842 520 836 520 830 520 824 520 818 520 812 520 806 520 800 520 794 520 788 520 782 520 776 520 770 520 764 520 758 520 752 520 746 520 740 520 734 520 728 520 722 520 716 520 710 520 704 520 698 520 692 520 686 520 680 520 674 520 668 520 662 520 656 520 650 520 644 520 638 520 632 520 626 520 620 520 614 520 608 520 602 520 596 520 590 520 584 520 578 520 572 520 566 520 560 520 554 520 548 520 542 520 536 520 530 520 524 520 518 520 512 520 506 520 500 520Z"/>
+    <path fill="#b9d8a6" opacity=".58" d="M548 500 554 480 560 500 566 500 572 500 578 500 584 500 590 500 596 500 602 500 608 500 614 500 620 500 626 500 632 500 638 500 644 500 650 500 656 500 662 500 668 500 674 500 680 500 686 500 692 500 698 500 704 500 710 500 716 500 722 500 728 500 734 500 740 500 746 500 752 500 758 500 764 500 770 500 776 500 782 500 788 500 794 500 800 500 806 500 812 500 818 500 824 500 830 500 836 500 842 500 848 500 854 500 860 500 866 500 872 500 878 500 884 500 890 500 896 500 902 500 908 500 914 500 920 500 926 500 932 500 938 500 944 500 950 500 956 500 962 500 968 500 974 500 980 500 986 500 992 500 998 500 1004 500 1010 500 1016 500 1022 500 1028 500 1034 500 1040 500 1046 500 1052 500 1058 500 1064 500 1070 500 1076 500 1082 500 1088 500 1094 500 1100 500 1106 500 1112 500 1118 500 1124 500 1130 500 1136 500 1142 500 1148 500 1164 500 1164 500 1148 500 1148 520 1142 520 1136 520 1130 520 1124 520 1118 520 1112 520 1106 520 1100 520 1094 520 1088 520 1082 520 1076 520 1070 520 1064 520 1058 520 1052 520 1046 520 1040 520 1034 520 1028 520 1022 520 1016 520 1010 520 1004 520 998 520 992 520 986 520 980 520 974 520 968 520 962 520 956 520 950 520 944 520 938 520 932 520 926 520 920 520 914 520 908 520 902 520 896 520 890 520 884 520 878 520 872 520 866 520 860 520 854 520 848 520 842 520 836 520 830 520 824 520 818 520 812 520 806 520 800 520 794 520 788 520 782 520 776 520 770 520 764 520 758 520 752 520 746 520 740 520 734 520 728 520 722 520 716 520 710 520 704 520 698 520 692 520 686 520 680 520 674 520 668 520 662 520 656 520 650 520 644 520 638 520 632 520 626 520 620 520 614 520 608 520 602 520 596 520 590 520 584 520 578 520 572 520 566 520 560 520 554 520 548 520 542 520 536 520 530 520 524 520 518 520 512 520 506 520 500 520Z"/>
+    <path fill="#d4c5d8" opacity=".58" d="M440 548 446 570 452 590 458 610 464 630 470 650 476 666 482 650 482 620 476 600 470 612 464 592 458 572 452 550 446 530 442 520Z"/>
+  </g>
+
+  <g id="chart-grid" fill="none" stroke="#a4a4a4">
+    <path d="M427 368H791M427 417H791M427 466H791M427 516H791M427 565H791M427 614H791M427 664H791" stroke-width="1"/>
+    <path d="M477 326V688M536 326V688M595 326V688M655 326V688M714 326V688M773 326V688" stroke-width="1"/>
+  </g>
+
+  <g id="chart-axes" fill="none" stroke="#111" stroke-width="1">
+    <path d="M427 326H791V688H427Z"/>
+    <path d="M423 368H427M423 417H427M423 466H427M423 516H427M423 565H427M423 614H427M423 664H427M477 688V692M536 688V692M595 688V692M655 688V692M714 688V692M773 688V692"/>
+    <path d="M477 326V330M536 326V330M595 326V330M655 326V330M714 326V330M773 326V330M441 688V691M451 688V691M460 688V691M468 688V691M483 688V691M492 688V691M500 688V691M508 688V691M515 688V691M521 688V691M526 688V691M530 688V691M544 688V691M553 688V691M561 688V691M569 688V691M576 688V691M582 688V691M587 688V691M591 688V691M605 688V691M614 688V691M622 688V691M630 688V691M637 688V691M643 688V691M648 688V691M652 688V691M666 688V691M675 688V691M683 688V691M691 688V691M698 688V691M704 688V691M709 688V691M713 688V691M727 688V691M736 688V691M744 688V691M752 688V691M760 688V691M766 688V691M770 688V691" stroke-width="1"/>
+  </g>
+
+  <g id="chart-labels" font-family="Arial,sans-serif" fill="#111" font-size="14" text-anchor="middle">
+    <text x="609" y="299" data-ocr="Compute (FLOPs)">Compute (FLOPs)</text>
+    <text x="609" y="727" data-ocr="Proportion of Target Compute (%)C">Proportion of Target Compute (%)C</text>
+    <text x="395" y="506" data-ocr="Decision Accuracy" transform="rotate(-90 395 506)">Decision Accuracy</text>
+    <text x="477" y="315" data-ocr="7e+15">7e+15</text>
+    <text x="536" y="315" data-ocr="7e+16">7e+16</text>
+    <text x="595" y="315" data-ocr="7e+17">7e+17</text>
+    <text x="655" y="315" data-ocr="7e+18">7e+18</text>
+    <text x="714" y="315" data-ocr="7e+19">7e+19</text>
+    <text x="773" y="315" data-ocr="7e+20">7e+20</text>
+    <text x="477" y="706" data-ocr="10−5">10<tspan baseline-shift="super" font-size="10">−5</tspan></text>
+    <text x="536" y="706" data-ocr="10−4">10<tspan baseline-shift="super" font-size="10">−4</tspan></text>
+    <text x="595" y="706" data-ocr="10−3">10<tspan baseline-shift="super" font-size="10">−3</tspan></text>
+    <text x="655" y="706" data-ocr="10−2">10<tspan baseline-shift="super" font-size="10">−2</tspan></text>
+    <text x="714" y="706" data-ocr="10−1">10<tspan baseline-shift="super" font-size="10">−1</tspan></text>
+    <text x="773" y="706" data-ocr="10">10</text>
+    <g id="accuracy-tick-labels" font-size="17" text-anchor="end">
+      <text x="416" y="373" data-ocr="0.9">0.9</text>
+      <text x="416" y="422" data-ocr="0.8">0.8</text>
+      <text x="416" y="471" data-ocr="0.7">0.7</text>
+      <text x="416" y="521" data-ocr="0.6">0.6</text>
+      <text x="416" y="570" data-ocr="0.5">0.5</text>
+      <text x="416" y="620" data-ocr="0.4">0.4</text>
+      <text x="416" y="669" data-ocr="0.3">0.3</text>
+    </g>
+  </g>
+
+  <g id="model-finding-panel" font-size="8">
+    <rect x="796" y="348" width="138" height="319" rx="2" fill="white" stroke="#d5d5d5" stroke-width="1"/>
+    <text x="865" y="364" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#111" data-ocr="Prediction Method">Prediction Method</text>
+    <g id="candidate-models">
+      <g font-family="Arial,sans-serif" font-size="14" fill="#111">
+        <text x="838" y="383" data-ocr="4M">4M</text>
+        <text x="838" y="403" data-ocr="6M">6M</text>
+        <text x="838" y="422" data-ocr="8M">8M</text>
+        <text x="838" y="442" data-ocr="10M">10M</text>
+        <text x="838" y="462" data-ocr="14M">14M</text>
+        <text x="838" y="482" data-ocr="16M">16M</text>
+        <text x="838" y="502" data-ocr="20M">20M</text>
+        <text x="838" y="521" data-ocr="60M">60M</text>
+        <text x="838" y="541" data-ocr="90M">90M</text>
+        <text x="838" y="560" data-ocr="150M">150M</text>
+        <text x="838" y="579" data-ocr="300M">300M</text>
+        <text x="838" y="599" data-ocr="530M">530M</text>
+        <text x="838" y="618" data-ocr="750M">750M</text>
+        <text x="838" y="638" data-ocr="1B">1B</text>
+      </g>
+      <use href="#plot-dot" x="815" y="175" fill="#e88bbd"/>
+      <use href="#plot-dot" x="815" y="195" fill="#4bc9d4"/>
+      <use href="#plot-dot" x="815" y="214" fill="#ffb35e"/>
+      <use href="#plot-dot" x="815" y="234" fill="#4a9acb"/>
+      <use href="#plot-dot" x="815" y="253" fill="#f47d7c"/>
+      <use href="#plot-dot" x="815" y="273" fill="#e65c6d"/>
+      <use href="#plot-dot" x="815" y="293" fill="#c5a0d9"/>
+      <use href="#plot-dot" x="815" y="312" fill="#c9d66b"/>
+      <use href="#plot-dot" x="815" y="332" fill="#6caf6e"/>
+      <use href="#plot-dot" x="815" y="351" fill="#8b8c8d"/>
+      <use href="#plot-dot" x="815" y="371" fill="#a68d83"/>
+      <use href="#plot-dot" x="815" y="390" fill="#a6a7a8"/>
+      <use href="#plot-dot" x="815" y="410" fill="#4a9acb"/>
+      <use href="#plot-dot" x="815" y="429" fill="#f47d7c"/>
+    </g>
+    <g id="fidelity-symbol">
+      <circle cx="765" cy="375" r="3" fill="#f47d7c"/>
+      <path d="M765 379V370" stroke="#f47d7c" stroke-width="2"/>
+      <use href="#fit-star" x="765" y="171" fill="#4bc9d4"/>
+      <use href="#fit-star" x="765" y="180" fill="#ffb35e"/>
+      <use href="#fit-star" fill="#4a9acb" transform="translate(765 127) scale(1.2)"/>
+      <circle cx="765" cy="393" r="3" fill="#4a9acb"/>
+    </g>
+    <g id="multi-scale-fit">
+      <path d="M620 384 670 415" fill="none" stroke="#f02c9b" stroke-width="1"/>
+      <use href="#fit-star" x="670" y="211" fill="#4bc9d4"/>
+    </g>
+    <g id="multi-scale-points">
+      <use href="#fit-star" x="715" y="236" fill="#4bc9d4"/>
+      <use href="#fit-star" x="670" y="255" fill="#ffb35e"/>
+      <use href="#fit-star" x="666" y="211" fill="#4a9acb"/>
+      <use href="#fit-star" x="670" y="214" fill="#f47d7c"/>
+      <use href="#fit-star" x="660" y="222" fill="#4a9acb"/>
+      <use href="#fit-star" x="655" y="230" fill="#4a9acb"/>
+      <use href="#fit-star" x="650" y="225" fill="#8b8c8d"/>
+      <use href="#fit-star" x="644" y="230" fill="#6caf6e"/>
+      <use href="#fit-star" x="639" y="234" fill="#6caf6e"/>
+      <use href="#fit-star" x="633" y="240" fill="#6caf6e"/>
+      <use href="#fit-star" x="627" y="255" fill="#6caf6e"/>
+      <use href="#fit-star" x="622" y="255" fill="#6caf6e"/>
+      <use href="#fit-star" x="618" y="255" fill="#f47d7c"/>
+      <use href="#fit-star" x="613" y="255" fill="#4a9acb"/>
+      <use href="#fit-star" x="608" y="255" fill="#ffb35e"/>
+      <use href="#fit-star" x="604" y="255" fill="#4a9acb"/>
+      <use href="#fit-star" x="595" y="277" fill="#4a9acb"/>
+      <use href="#fit-star" x="590" y="305" fill="#6caf6e"/>
+      <use href="#fit-star" x="585" y="312" fill="#6caf6e"/>
+      <use href="#fit-star" x="580" y="312" fill="#6caf6e"/>
+      <use href="#fit-star" x="574" y="312" fill="#6caf6e"/>
+      <use href="#fit-star" x="569" y="312" fill="#6caf6e"/>
+      <use href="#fit-dot" x="552" y="270" fill="#f47d7c"/>
+      <use href="#fit-dot" x="546" y="268" fill="#e65c6d"/>
+      <use href="#fit-dot" x="545" y="275" fill="#e65c6d"/>
+      <use href="#fit-dot" x="544" y="281" fill="#e65c6d"/>
+      <use href="#fit-dot" x="550" y="285" fill="#e65c6d"/>
+      <use href="#fit-dot" x="560" y="285" fill="#c5a0d9"/>
+      <use href="#fit-dot" x="560" y="293" fill="#c5a0d9"/>
+      <use href="#fit-dot" x="555" y="300" fill="#c5a0d9"/>
+      <use href="#plot-dot" x="560" y="300" fill="#4a9acb" transform="translate(192 172) scale(.65)"/>
+      <use href="#plot-dot" x="560" y="312" fill="#f47d7c"/>
+      <use href="#plot-dot" x="560" y="320" fill="#f47d7c"/>
+      <use href="#plot-dot" x="560" y="332" fill="#6caf6e"/>
+      <use href="#plot-dot" x="588" y="320" fill="#6caf6e"/>
+      <use href="#plot-dot" x="588" y="332" fill="#6caf6e"/>
+      <use href="#fit-dot" x="588" y="297" fill="#6caf6e"/>
+      <use href="#fit-dot" x="570" y="297" fill="#ffb35e"/>
+      <use href="#fit-dot" x="540" y="320" fill="#f47d7c"/>
+      <use href="#fit-dot" x="530" y="320" fill="#f47d7c"/>
+      <use href="#fit-dot" x="524" y="320" fill="#f47d7c"/>
+      <use href="#fit-dot" x="516" y="320" fill="#e65c6d"/>
+      <use href="#fit-dot" x="508" y="308" fill="#e65c6d"/>
+      <use href="#fit-dot" x="501" y="332" fill="#e65c6d"/>
+      <use href="#fit-dot" x="496" y="344" fill="#f47d7c"/>
+      <use href="#fit-dot" x="477" y="327" fill="#f47d7c"/>
+      <use href="#fit-dot" x="464" y="363" fill="#ffb35e"/>
+      <use href="#fit-dot" x="481" y="350" fill="#ffb35e"/>
+      <use href="#fit-dot" x="481" y="370" fill="#f47d7c"/>
+      <use href="#fit-dot" x="490" y="360" fill="#4a9acb"/>
+      <use href="#fit-dot" x="490" y="380" fill="#ffb35e"/>
+      <use href="#fit-dot" x="500" y="360" fill="#4a9acb"/>
+      <use href="#fit-dot" x="500" y="380" fill="#4a9acb"/>
+      <use href="#fit-dot" x="500" y="395" fill="#ffb35e"/>
+      <use href="#fit-dot" x="505" y="375" fill="#4a9acb"/>
+      <use href="#fit-dot" x="505" y="388" fill="#4a9acb"/>
+      <use href="#fit-dot" x="512" y="360" fill="#4a9acb"/>
+      <use href="#fit-dot" x="512" y="370" fill="#4a9acb"/>
+      <use href="#plot-dot" transform="translate(520 440) scale(.65)"/>
+      <use href="#plot-dot" transform="translate(536 420) scale(.65)"/>
+      <use href="#fit-dot" x="536" y="360" fill="#f47d7c"/>
+      <use href="#fit-dot" x="536" y="380" fill="#4a9acb"/>
+      <use href="#fit-dot" x="540" y="350" fill="#ffb35e"/>
+      <use href="#fit-dot" x="540" y="370" fill="#e65c6d"/>
+      <use href="#fit-dot" x="540" y="410" fill="#4a9acb"/>
+      <use href="#fit-star" x="540" y="406" fill="#4a9acb"/>
+      <use href="#fit-star" x="555" y="352" fill="#4a9acb"/>
+      <use href="#fit-dot" x="569" y="339" fill="#6caf6e"/>
+      <use href="#fit-dot" x="580" y="320" fill="#6caf6e"/>
+      <use href="#fit-dot" x="585" y="327" fill="#6caf6e"/>
+      <use href="#fit-dot" x="595" y="320" fill="#6caf6e"/>
+      <use href="#fit-dot" x="604" y="312" fill="#6caf6e"/>
+      <use href="#fit-dot" x="608" y="312" fill="#6caf6e"/>
+      <use href="#fit-dot" x="618" y="305" fill="#6caf6e"/>
+      <use href="#fit-dot" x="618" y="297" fill="#6caf6e"/>
+      <use href="#fit-dot" x="622" y="288" fill="#6caf6e"/>
+      <use href="#fit-dot" x="627" y="272" fill="#f47d7c"/>
+      <use href="#fit-dot" x="633" y="263" fill="#4a9acb"/>
+      <use href="#fit-dot" x="638" y="270" fill="#6caf6e"/>
+      <use href="#fit-dot" x="644" y="263" fill="#6caf6e"/>
+      <use href="#fit-dot" x="644" y="255" fill="#6caf6e"/>
+      <use href="#fit-dot" x="650" y="255" fill="#6caf6e"/>
+      <use href="#fit-dot" x="655" y="240" fill="#6caf6e"/>
+      <use href="#fit-dot" x="660" y="246" fill="#6caf6e"/>
+      <use href="#fit-dot" x="660" y="255" fill="#6caf6e"/>
+      <use href="#fit-dot" x="666" y="230" fill="#4a9acb"/>
+      <use href="#fit-dot" x="670" y="230" fill="#4a9acb"/>
+      <use href="#fit-dot" x="670" y="222" fill="#4a9acb"/>
+      <use href="#fit-dot" x="675" y="225" fill="#4a9acb"/>
+      <use href="#plot-dot" transform="translate(670 280) scale(.65)"/>
+      <use href="#fit-dot" x="680" y="255" fill="#f47d7c"/>
+      <use href="#fit-dot" x="686" y="255" fill="#4a9acb"/>
+      <use href="#fit-dot" x="686" y="243" fill="#4a9acb"/>
+      <use href="#fit-dot" x="691" y="240" fill="#4a9acb"/>
+      <use href="#fit-dot" x="691" y="231" fill="#f47d7c"/>
+      <use href="#fit-dot" x="696" y="225" fill="#4a9acb"/>
+      <use href="#fit-dot" x="700" y="222" fill="#4a9acb"/>
+      <use href="#fit-dot" x="700" y="230" fill="#4a9acb"/>
+      <use href="#fit-dot" x="704" y="216" fill="#f47d7c"/>
+      <use href="#fit-dot" x="709" y="210" fill="#4a9acb"/>
+      <use href="#fit-dot" x="714" y="210" fill="#4a9acb"/>
+      <use href="#fit-dot" x="714" y="203" fill="#4a9acb"/>
+      <use href="#fit-dot" x="719" y="200" fill="#4a9acb"/>
+      <use href="#fit-dot" x="724" y="195" fill="#f47d7c"/>
+      <use href="#fit-dot" x="729" y="200" fill="#4a9acb"/>
+      <use href="#fit-dot" x="734" y="195" fill="#4a9acb"/>
+      <use href="#fit-dot" x="740" y="200" fill="#4a9acb"/>
+      <use href="#plot-dot" transform="translate(730 300) scale(.45)"/>
+      <use href="#plot-star" transform="translate(740 280) scale(.55)"/>
+      <use href="#fit-dot" x="740" y="180" fill="#f47d7c"/>
+      <use href="#fit-dot" x="745" y="180" fill="#e65c7c"/>
+      <use href="#fit-dot" x="750" y="180" fill="#e65c7c"/>
+      <use href="#fit-dot" x="750" y="190" fill="#f47d7c"/>
+      <use href="#fit-dot" x="755" y="180" fill="#f47d7c"/>
+      <use href="#fit-dot" x="760" y="180" fill="#f47d7c"/>
+      <use href="#fit-dot" x="765" y="171" fill="#f47d7c"/>
+      <use href="#fit-dot" x="765" y="165" fill="#e65c7c"/>
+      <use href="#fit-dot" x="770" y="160" fill="#e65c7c"/>
+      <use href="#fit-dot" x="770" y="152" fill="#f47d7c"/>
+      <use href="#fit-dot" x="774" y="147" fill="#e65c7c"/>
+    </g>
+    <g id="prediction-values" font-family="Arial,sans-serif" font-size="14" fill="#111">
+      <text x="866" y="381" text-anchor="end" data-ocr="4M">4M</text>
+      <text x="866" y="403" text-anchor="end" data-ocr="6M">6M</text>
+      <text x="866" y="422" text-anchor="end" data-ocr="8M">8M</text>
+      <text x="866" y="442" text-anchor="end" data-ocr="10M">10M</text>
+      <text x="866" y="462" text-anchor="end" data-ocr="14M">14M</text>
+      <text x="866" y="482" text-anchor="end" data-ocr="16M">16M</text>
+      <text x="866" y="502" text-anchor="end" data-ocr="20M">20M</text>
+      <text x="866" y="521" text-anchor="end" data-ocr="60M">60M</text>
+      <text x="866" y="541" text-anchor="end" data-ocr="90M">90M</text>
+      <text x="866" y="561" text-anchor="end" data-ocr="150M">150M</text>
+      <text x="866" y="581" text-anchor="end" data-ocr="300M">300M</text>
+      <text x="866" y="600" text-anchor="end" data-ocr="530M">530M</text>
+      <text x="866" y="620" text-anchor="end" data-ocr="750M">750M</text>
+      <text x="839" y="658" data-ocr="1B">1B</text>
+      <text x="838" y="659" fill="#4bc9d4" text-anchor="end" font-size="15" font-weight="bold" data-ocr="X">X</text>
+    </g>
+  </g>
+
+  <g id="figure-caption" font-family="Times New Roman,serif" font-size="17" fill="#000">
+    <text x="39" y="763" data-ocr="Figure 1. Which pretraining data to use? Ideally, compare performance of large models with fixed configurations averaged over random"><tspan font-weight="bold">Figure 1.</tspan><tspan> Which pretraining data to use? Ideally, compare performance of large models with fixed configurations averaged over random</tspan><tspan x="39" y="784">sedes (left). In practice, cheaper, smaller-scale experiments are used (center). Here DataEDice measures accuracy of pairwise decisions</tspan><tspan x="39" y="804">between 25 pretraining corpora to find efficient prediction methods (right).</tspan></text>
+  </g>
+</svg>
+</g></g>
+</svg>
