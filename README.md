@@ -32,14 +32,15 @@ The CLI reuses the running model when available. Omit the output path to save th
 
 ## Model and performance
 
-The full checkpoint contains 3.34B parameters, with about 0.5B active per decoding step. The default greedy decoder uses a Q4 index to shortlist candidates and scores them with the original BF16 weights. To use the full vocabulary projection, stop the service and restart it with `SVG_SCREENED_HEAD=0 bash Run.command`. Checkpoint hashes are in [bf16.sha256](bf16.sha256), and Python dependencies are pinned in [uv.lock](uv.lock).
+Selected sticker conversions near 70 tok/s on an Apple M5 with 16 GB of unified memory, using the original BF16 weights and greedy decoding. Each row shows one completed run. Click a thumbnail to inspect the original PNG or generated SVG.
 
-Single runs on an Apple M5 with 16 GB of unified memory are shown below. Decode speed measures token generation after the first token. Overall speed also includes image encoding and prompt processing.
+| Example | Input PNG | Generated SVG | Output tokens | Decode speed |
+| --- | :---: | :---: | ---: | ---: |
+| Tangerine cat | [<img src="assets/tangerine-cat.png" width="96" alt="Tangerine cat input">](assets/tangerine-cat.png) | [<img src="assets/tangerine-cat.svg" width="96" alt="Tangerine cat SVG">](assets/tangerine-cat.svg) | 1,573 | **67.0 tok/s** |
 
-| Input | Output tokens | Decode speed | Overall speed |
-| --- | ---: | ---: | ---: |
-| Tangerine cat sticker, 1,254 × 1,254 | 1,573 | 67.0 tok/s | 38.2 tok/s |
-| Research figure, 2006 × 1208 | 12,231 | 64.25 tok/s | 61.4 tok/s |
+Decode speed is the average from the first output token to the last: `(output tokens − 1) / decoding seconds`. Image encoding, prompt processing, and queue time are excluded. The live dashboard samples throughput once per second.
+
+The checkpoint contains 3.34B parameters, with about 0.5B active per decoding step. The default decoder shortlists candidates with a Q4 index and scores them with the original BF16 weights. For full vocabulary projection, restart with `SVG_SCREENED_HEAD=0 bash Run.command`. [Checkpoint hashes](bf16.sha256) · [Pinned dependencies](uv.lock).
 
 ## Credits and license
 
