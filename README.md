@@ -4,9 +4,9 @@ Turn a bitmap into an editable SVG on your Mac. The web workbench streams the dr
 
 **[Download for Mac](https://github.com/Ziang-Chen/ultimate-svg-metal/archive/refs/heads/main.zip)** · Unzip, double-click **Run.command**, then open the [local workbench](http://127.0.0.1:7861/).
 
-![The original DataDecide research figure on the left and the SVG generated on an Apple M5 on the right](docs/images/figure-comparison.webp)
+![Completed conversion in the local workbench, with the tangerine cat sticker on the left and its generated SVG on the right](docs/images/workbench-sticker.jpg)
 
-Figure 1 from [DataDecide (Magnusson et al., ICML 2025)](https://proceedings.mlr.press/v267/magnusson25a.html), converted locally. [Open the generated SVG](docs/images/figure-output.svg) to inspect the model’s rendering of the plot and legend.
+This 1,254 × 1,254 sticker took **41.2 seconds** on an Apple M5 with 16 GB of unified memory. The model produced **1,573 tokens at 67.0 tok/s** during decoding. [Inspect the generated SVG](assets/tangerine-cat.svg).
 
 ## Run on your Mac
 
@@ -18,8 +18,6 @@ After setup you can work offline. Press **Ctrl-C** in the launcher terminal to s
 
 ## Inside the workbench
 
-![A live conversion in the dark workbench, with the task queue, GPU memory, CPU and GPU utilization, and token generation charts](docs/images/workbench.webp)
-
 - Switch between the **Original** image and the padded **Model input**. Click either image to fit it to the viewer or inspect it at 100%.
 - Watch the **Preview** or read the streamed **Source**. While the model defines reusable colors and shapes, the preview shows gradient swatches and individual components. It switches to the drawing when the model places shapes on the canvas. Copy the SVG, download it at the original image dimensions, or export a GIF of the drawing process.
 - Use **Queue** to cancel a waiting or active job. Expand **Performance dashboards** to see the **System** and **Generation** panels. They sample device-wide GPU memory, CPU and GPU utilization, decoding speed, and token count once per second.
@@ -27,7 +25,7 @@ After setup you can work offline. Press **Ctrl-C** in the launcher terminal to s
 ## Command line
 
 ```sh
-bash Run.command examples/mountains.png mountains.svg
+bash Run.command assets/tangerine-cat.png cat.svg
 ```
 
 The CLI reuses the running model when available. Omit the output path to save the SVG beside the input image.
@@ -40,7 +38,7 @@ Single runs on an Apple M5 with 16 GB of unified memory are shown below. Decode 
 
 | Input | Output tokens | Decode speed | Overall speed |
 | --- | ---: | ---: | ---: |
-| Mountain badge, 600 × 600 | 521 | 101.58 tok/s | 54.83 tok/s |
+| Tangerine cat sticker, 1,254 × 1,254 | 1,573 | 67.0 tok/s | 38.2 tok/s |
 | Research figure, 2006 × 1208 | 12,231 | 64.25 tok/s | 61.4 tok/s |
 
 ## Credits and license

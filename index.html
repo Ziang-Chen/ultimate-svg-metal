@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/assets/style.css?v=dark5">
   <script defer src="/assets/svg-preview.js?v=6"></script>
   <script defer src="/assets/records.js"></script>
-  <script defer src="/assets/workbench.js?v=6"></script>
+  <script defer src="/assets/workbench.js?v=8"></script>
   <script defer src="/assets/telemetry.js?v=dark5"></script>
 </head>
 <body>
@@ -46,8 +46,8 @@
     <section class="panel" aria-labelledby="sourceHeading">
       <div class="panel-head"><h2 id="sourceHeading">Input image</h2><button type="button" id="upload" class="button"><svg class="icon"><use href="#i-upload"/></svg>Upload</button><input type="file" id="file" aria-label="Choose an input image" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden></div>
       <div class="tab-row"><div class="tabs" role="group" aria-label="Input views"><button type="button" data-input-view="original" aria-pressed="true">Original</button><button type="button" data-input-view="model" aria-pressed="false">Model input</button></div><div class="view-tools"><span class="view-caption" id="imageSize"></span><button id="expandInput" class="expand" title="Open input viewer" aria-label="Open input viewer" disabled>⛶</button></div></div>
-      <div class="canvas" id="dropZone"><img class="paper" id="inputImage" src="/assets/sample.png" alt="Input image"><div class="drop-overlay">Drop to replace image</div></div>
-      <div class="panel-foot"><div class="file-info"><strong id="inputName">mountain-badge.png</strong><span id="inputInfo">Preparing image…</span></div><button type="button" id="example" class="text-button"><svg class="icon"><use href="#i-sample"/></svg>Load example</button></div>
+      <div class="canvas" id="dropZone"><img class="paper" id="inputImage" src="/assets/tangerine-cat.png" alt="Input image"><div class="drop-overlay">Drop to replace image</div></div>
+      <div class="panel-foot"><div class="file-info"><strong id="inputName">tangerine-cat.png</strong><span id="inputInfo">Preparing image…</span></div><button type="button" id="example" class="text-button"><svg class="icon"><use href="#i-sample"/></svg>Load example</button></div>
     </section>
     <section class="panel" aria-labelledby="resultHeading">
       <div class="panel-head"><h2 id="resultHeading">SVG output</h2><div class="output-actions"><button type="button" id="gifExport" class="text-button" aria-haspopup="dialog" aria-controls="gifDialog">Export GIF</button><button type="button" id="download" class="button" disabled><svg class="icon"><use href="#i-download"/></svg>Download SVG</button></div></div>

@@ -114,6 +114,7 @@ function showResult() {
   const code = byId("sourceCode");
   byId("resultCanvas").classList.toggle("code-view", codeView);
   const displayURL = svgURL || previewURL;
+  img.alt = !svgURL && previewURL && componentLabel ? componentLabel : "Generated SVG";
   byId("expandResult").disabled = !displayURL;
   img.hidden = codeView || !displayURL;
   if (displayURL && img.getAttribute("src") !== displayURL) img.src = displayURL;
@@ -129,7 +130,7 @@ function showResult() {
     code.textContent = svgText || rawText || (generating ? "Waiting for model output…" : "SVG source will appear here.");
     if (follow && generating) code.scrollTop = code.scrollHeight;
   }
-  byId("outputSize").textContent = outputDimensions || (previewURL ? dimensions : "");
+  byId("outputSize").textContent = outputDimensions || (previewURL && !componentLabel ? dimensions : "");
   byId("resultName").textContent = svgURL ? svgFilename() : previewURL ? (componentLabel || (generating ? "Drawing…" : "Partial preview")) :
     generating ? stageLabel : rawText ? "Partial source available" : "Awaiting output";
   byId("resultInfo").textContent = generating ? generationStats() :
@@ -226,7 +227,7 @@ async function prepare(cachedSVG = "") {
     dimensions = width + " × " + height;
     if (cachedSVG) {
       rawText = cachedSVG; installSVG(cachedSVG);
-      outputInfo = "Saved example · " + prettyBytes(new Blob([svgText]).size);
+      outputInfo = "Saved M5 run · 1,573 tokens · 67.0 tok/s decode · 41.2 s";
     } else { notice("Model input ready.", "ok"); }
   } catch (err) {
     if (ticket === revision && !controller.signal.aborted) notice(err.message, "error");
@@ -245,12 +246,12 @@ async function chooseFile(next, cachedSVG = "") {
 async function useExample() {
   const ticket = revision;
   try {
-    const [png, svg] = await Promise.all([fetch("/assets/sample.png"), fetch("/assets/sample.svg")]);
+    const [png, svg] = await Promise.all([fetch("/assets/tangerine-cat.png"), fetch("/assets/tangerine-cat.svg")]);
     if (!png.ok) throw new Error("The example could not be loaded.");
     const blob = await png.blob();
     const text = svg.ok ? await svg.text() : "";
     if (revision !== ticket || generating) return;
-    await chooseFile(new File([blob], "mountain-badge.png", {type: "image/png"}), text);
+    await chooseFile(new File([blob], "tangerine-cat.png", {type: "image/png"}), text);
   } catch (err) {
     if (revision === ticket) notice(err.message, "error");
   }
@@ -317,7 +318,10 @@ async function generate() {
         }
         installSVG(finalSVG);
         const repairNote = item.usage?.repaired ? " · duplicate attributes repaired" : "";
-        outputInfo = "Generated · " + prettyBytes(new Blob([svgText]).size) + repairNote;
+        const stats = item.usage;
+        const rate = Number.isFinite(stats?.decode_tps) ? " · " + stats.decode_tps.toFixed(1) + " tok/s decode" : "";
+        const duration = Number.isFinite(stats?.seconds) ? " · " + stats.seconds.toFixed(1) + " s" : "";
+        outputInfo = "Generated · " + completedTokens.toLocaleString("en-US") + " tokens" + rate + duration + repairNote;
         notice("SVG ready to preview, copy or download.", "ok");
       }
     }
