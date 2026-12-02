@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <circle id="square-marker" r="13" cy="0"/>
+    <circle id="circular-marker" r="13" cy="0"/>
+  </defs>
+  <g id="background">
+    <path fill="#fff" d="M0 0H1024V1024H0Z"/>
+  </g>
+  <g id="horizontal-gridlines" fill="#b0b0b0">
+    <path d="M144 373H1016V374H144Z"/>
+    <path d="M144 602H1016V603H144Z"/>
+    <path d="M144 831H1016V833H144Z"/>
+  </g>
+  <g id="axes" fill="#000">
+    <path fill-rule="evenodd" d="M143 144H1017V860H143ZM146 146V858H1015V146Z"/>
+    <path d="M134 144H144V146H134ZM134 372H144V374H134ZM134 601H144V603H134ZM134 831H144V833H134Z"/>
+    <path d="M184 859H186V869H184ZM446 859H448V869H446ZM709 859H711V869H709ZM974 859H976V869H974Z"/>
+  </g>
+  <g id="baseline-series" fill="#0045f3" font-size="12">
+    <path d="M182 831 444 554 707 441 974 372 975 377 709 446 448 558 186 835Z"/>
+    <g id="baseline-markers">
+      <use href="#circular-marker" x="184" y="833"/>
+      <use href="#circular-marker" x="446" y="556"/>
+      <use href="#circular-marker" x="709" y="443"/>
+      <use href="#circular-marker" x="975" y="374"/>
+    </g>
+  </g>
+  <g id="augmented-series" fill="#ff7f0e" font-size="12">
+    <path d="M180 808 442 467 702 277 970 164 972 168 705 282 446 471 185 811Z"/>
+    <g id="augmented-markers">
+      <use href="#square-marker" x="183" y="809"/>
+      <use href="#square-marker" x="444" y="469"/>
+      <use href="#square-marker" x="704" y="280"/>
+      <use href="#square-marker" x="972" y="166"/>
+    </g>
+  </g>
+  <g id="legend" font-size="12">
+    <rect x="163" y="163" width="311" height="111" rx="7" fill="#fff" stroke="#000" stroke-width="2"/>
+    <g id="legend-symbols">
+      <path fill="#0045f3" d="M176 187H247V192H176Z"/>
+      <circle cx="211" cy="190" r="12" fill="#0045f3"/>
+      <path fill="#ff7f0e" d="M176 238H247V243H176Z"/>
+      <use href="#square-marker" x="211" y="240" fill="#ff7f0e"/>
+    </g>
+    <g id="legend-labels" font-family="'Times New Roman', Times, serif" font-size="38" fill="#000">
+      <text x="265" y="202" data-ocr="Baseline">Baseline</text>
+      <text x="265" y="252" data-ocr="Augmented">Augmented</text>
+    </g>
+  </g>
+  <g id="chart-text" font-family="'Times New Roman', Times, serif" font-weight="bold" font-size="12">
+    <text x="580" y="66" text-anchor="middle" font-size="70" fill="#000" data-ocr="Validation accuracy">Validation accuracy</text>
+    <g id="vertical-axis-labels" font-size="47" fill="#000" text-anchor="end">
+      <text x="123" y="161" data-ocr="90">90</text>
+      <text x="123" y="389" data-ocr="80">80</text>
+      <text x="123" y="618" data-ocr="70">70</text>
+      <text x="123" y="848" data-ocr="60">60</text>
+    </g>
+    <g id="horizontal-axis-labels" font-size="47" fill="#000" text-anchor="middle">
+      <text x="185" y="912" data-ocr="0">0</text>
+      <text x="447" y="912" data-ocr="10">10</text>
+      <text x="710" y="912" data-ocr="20">20</text>
+      <text x="975" y="912" data-ocr="30">30</text>
+      <text x="580" y="976" font-size="52" data-ocr="Epoch">Epoch</text>
+      <text font-size="52" data-ocr="Accuracy (%)" y="0" transform="rotate(-90 260 235)">Accuracy (%)</text>
+    </g>
+  </g>
+</svg>

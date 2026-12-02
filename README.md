@@ -4,9 +4,9 @@ Turn a bitmap into an editable SVG on your Mac. The web workbench streams the dr
 
 **[Download for Mac](https://github.com/Ziang-Chen/ultimate-svg-metal/archive/refs/heads/main.zip)** · Unzip, double-click **Run.command**, then open the [local workbench](http://127.0.0.1:7861/).
 
-![Completed conversion in the local workbench, with the scarf penguin on the left and its generated SVG on the right](docs/images/workbench-sticker.jpg)
+![Strawberry hamster input and generated SVG shown side by side in the local workbench](docs/images/strawberry-hamster-workbench.jpg)
 
-The workbench opens with the scarf penguin. This saved run produced **2,854 tokens at 107.26 tok/s** on an Apple M5, with **29.5 seconds** from image processing to the saved SVG. [Open the penguin SVG](examples/scarf-penguin.svg).
+The **Strawberry hamster** example produced **3,431 tokens at 78.04 tok/s** on a 16 GB Apple M5, using temperature 0.25, top-p 1, top-k 0. The conversion took **66.8 seconds** including image processing. Greedy decoding omitted the pink cheeks. This sampled run kept both cheeks, the leaf bow and the strawberry seeds. [Original PNG](examples/strawberry-hamster.png) · [Generated SVG](examples/strawberry-hamster.svg) · [Pixel difference ×4](docs/images/strawberry-hamster-difference.png).
 
 ## Run on your Mac
 
@@ -18,7 +18,7 @@ After setup you can work offline. Press **Ctrl-C** in the launcher terminal to s
 
 ## Inside the workbench
 
-- Choose a sticker from the **Example** menu to view its saved output, or click **Generate SVG** to run the model again.
+- Choose an image from the **Example** menu to view its saved output, or click **Generate SVG** to run the model again.
 - Switch between the **Original** image and the padded **Model input**. Click either image to fit it to the viewer or inspect it at 100%.
 - Watch the **Preview** or read the streamed **Source**. While the model defines reusable colors and shapes, the preview shows gradient swatches and individual components. It switches to the drawing when the model places shapes on the canvas. Copy the SVG, download it at the original image dimensions, or export a GIF of the drawing process.
 - Use **Queue** to cancel a waiting or active job. Expand **Performance dashboards** to see the **System** and **Generation** panels. They sample device-wide GPU memory, CPU and GPU utilization, decoding speed, and token count once per second.
@@ -60,6 +60,15 @@ Each link opens the SVG produced by that run.
 </details>
 
 The checkpoint contains 3.34B parameters, with about 0.5B active per decoding step. The default decoder shortlists candidates with a Q4 index and scores them with the original BF16 weights. For full vocabulary projection, restart with `SVG_SCREENED_HEAD=0 bash Run.command`. [Checkpoint hashes](bf16.sha256) · [Pinned dependencies](uv.lock).
+
+### When a drawing looks incomplete
+
+Open **Decoding settings** to rerun the same input with different settings. These saved runs illustrate how the result depends on the image.
+
+| Input | Settings and result |
+| --- | --- |
+| [Teacup red panda PNG](examples/teacup-panda.png) · [SVG](examples/teacup-panda.svg) | Greedy decoding repeated coordinates until the 30,000-token limit. With temperature 0.5, top-p 0.92, top-k 50 and repetition penalty 1, one run finished in 9,399 tokens. It preserved the expression, paws and cup handle, and simplified the flower on the cup. |
+| [Illustrative accuracy chart PNG](examples/validation-accuracy.png) · [SVG](examples/validation-accuracy.svg) | Greedy decoding preserved both series, all eight point locations and the tick labels. It turned the orange square markers into circles and clipped the vertical axis title. Sampling at temperatures 0.2 and 0.5 also missed the marker shape. |
 
 ## Credits and license
 
