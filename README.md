@@ -21,7 +21,7 @@ After setup you can work offline. Press **Ctrl-C** in the launcher terminal to s
 ![A live conversion in the dark workbench, with the task queue, GPU memory, CPU and GPU utilization, and token generation charts](docs/images/workbench.webp)
 
 - Switch between the **Original** image and the padded **Model input**. Click either image to fit it to the viewer or inspect it at 100%.
-- Watch the **Preview** or read the streamed **Source**. Copy the SVG, download it at the original image dimensions, or export a GIF of the drawing process.
+- Watch the **Preview** or read the streamed **Source**. While the model defines reusable colors and shapes, the preview shows gradient swatches and individual components. It switches to the drawing when the model places shapes on the canvas. Copy the SVG, download it at the original image dimensions, or export a GIF of the drawing process.
 - Use **Queue** to cancel a waiting or active job. Expand **Performance dashboards** to see the **System** and **Generation** panels. They sample device-wide GPU memory, CPU and GPU utilization, decoding speed, and token count once per second.
 
 ## Command line

@@ -110,6 +110,95 @@ function unfinishedShape(tag) {
   return hasGeometry ? tag.slice(0, end) + "/>" : "";
 }
 
+// Measure only inert SVG geometry. Model IDs, links, styles and event handlers
+// never enter the live document; the actual component is rendered as an image.
+function geometryBounds(component) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.style.cssText = "position:fixed;left:-9999px;top:0;width:256px;height:256px;visibility:hidden;pointer-events:none";
+  const group = svg.appendChild(document.createElementNS(SVG_NS, "g"));
+  const primitives = new Set(["rect","ellipse","circle","path","line","polygon","polyline"]);
+  function add(source, target) {
+    const name = source.localName;
+    if (!primitives.has(name) && !["g","symbol","clipPath","mask","pattern"].includes(name)) return;
+    const node = document.createElementNS(SVG_NS, primitives.has(name) ? name : "g");
+    for (const key of ["transform","x","y","width","height","cx","cy","r","rx","ry","x1","x2","y1","y2","d","points"]) {
+      if (source.hasAttribute(key)) node.setAttribute(key, source.getAttribute(key));
+    }
+    target.appendChild(node);
+    for (const child of source.children) add(child, node);
+  }
+  add(component, group);
+  document.body.appendChild(svg);
+  try {
+    const b = group.getBBox();
+    if (!(b.width || b.height)) return null;
+    const pad = Math.max(b.width, b.height) * 0.12 + 1;
+    return [b.x - pad, b.y - pad, b.width + 2 * pad, b.height + 2 * pad].join(" ");
+  } finally { svg.remove(); }
+}
+
+function definitionPreview(root) {
+  const children = Array.from(root.querySelectorAll("defs > *"));
+  const shapes = "path,rect,circle,ellipse,line,polygon,polyline,text,use";
+  let current;
+  for (let i = children.length - 1; i >= 0; --i) {
+    const el = children[i];
+    if (el.matches("linearGradient,radialGradient") ? el.querySelector("stop") :
+        el.matches(shapes) || el.querySelector(shapes)) { current = el; break; }
+  }
+  if (!current) return null;
+  const make = name => root.ownerDocument.createElementNS(SVG_NS, name);
+  const name = current.id ? " · #" + current.id : "";
+  if (current.matches("linearGradient,radialGradient")) {
+    // A swatch displays emitted stops on a common axis, including gradients
+    // whose original coordinates only make sense on a future shape.
+    const paints = children.filter(el => el.matches("linearGradient,radialGradient") && el.querySelector("stop"));
+    const cols = Math.min(4, paints.length), rows = Math.ceil(paints.length / cols);
+    root.replaceChildren();
+    const defs = root.appendChild(make("defs"));
+    paints.forEach((paint, index) => {
+      const gradient = defs.appendChild(make("linearGradient"));
+      gradient.id = "swatch-" + index;
+      for (const stop of paint.children) if (stop.localName === "stop") gradient.appendChild(stop.cloneNode(true));
+      const rect = root.appendChild(make("rect"));
+      rect.setAttribute("x", index % cols * 100 + 3);
+      rect.setAttribute("y", Math.floor(index / cols) * 55 + 3);
+      rect.setAttribute("width", 94); rect.setAttribute("height", 49);
+      rect.setAttribute("fill", "url(#" + gradient.id + ")");
+    });
+    root.setAttribute("viewBox", "0 0 " + cols * 100 + " " + rows * 55);
+    root.dataset.previewLabel = "Paint definitions" + name;
+  } else {
+    const box = geometryBounds(current);
+    if (box) root.setAttribute("viewBox", box);
+    if (current.matches("mask,clipPath,pattern,symbol")) {
+      const g = root.appendChild(make("g"));
+      for (const el of current.children) g.appendChild(el.cloneNode(true));
+    } else {
+      if (!current.id) {
+        let id = "preview-part";
+        while (root.ownerDocument.getElementById(id)) id += "-";
+        current.id = id;
+      }
+      root.appendChild(make("use")).setAttribute("href", "#" + current.id);
+    }
+    root.dataset.previewLabel = "Component preview" + name;
+  }
+  root.setAttribute("width", "480"); root.setAttribute("height", "320");
+  return root;
+}
+
+// The final XML has its own strict validation. While drawing, mirror its
+// first-value rule for repeated attribute names on an otherwise complete tag.
+function previewTag(tag) {
+  const seen = new Set();
+  return tag.replace(/\s+([^\s=<>/]+)\s*=\s*(?:"[^"]*"|'[^']*')/g, (field, name) => {
+    if (seen.has(name)) return "";
+    seen.add(name);
+    return field;
+  });
+}
+
 // Track complete XML tags once; temporary tag closures belong only to preview images.
 class StreamingSVG {
   start = -1;
@@ -118,6 +207,7 @@ class StreamingSVG {
   done = false;
   invalid = false;
   previous = "";
+  edits = [];
 
   snapshot(text) {
     if (this.invalid || this.done) return null;
@@ -149,18 +239,27 @@ class StreamingSVG {
           this.stack.push(tag[2]);
         }
         next = token.lastIndex;
+        if (!tag[1]) {
+          const clean = previewTag(tag[0]);
+          if (clean !== tag[0]) this.edits.push({open, next, clean});
+        }
       }
       this.pos = end = next;
       if (!this.stack.length) { this.done = true; break; }
     }
     if (!this.stack.length && !this.done) return null;
-    const candidate = text.slice(this.start, end) + tail + this.stack.slice().reverse().map(n => "</" + n + ">").join("");
+    let from = this.start, prefix = "";
+    for (const edit of this.edits) {
+      prefix += text.slice(from, edit.open) + edit.clean;
+      from = edit.next;
+    }
+    const candidate = prefix + text.slice(from, end) + previewTag(tail) + this.stack.slice().reverse().map(n => "</" + n + ">").join("");
     if (candidate === this.previous) return null;
     this.previous = candidate;
     const root = parseSVG(candidate);
     if (!root) return null;
     const shapes = root.querySelectorAll("path,rect,circle,ellipse,line,polygon,polyline,text,image,use,foreignObject");
-    return Array.from(shapes).some(el => !el.closest("defs,clipPath,mask,pattern,marker,symbol,filter")) ? root : null;
+    return Array.from(shapes).some(el => !el.closest("defs,clipPath,mask,pattern,marker,symbol,filter")) ? root : definitionPreview(root);
   }
 }
 

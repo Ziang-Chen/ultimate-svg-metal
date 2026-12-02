@@ -24,13 +24,13 @@ let rawText = "";
 let svgText = "";
 let svgURL = "";
 let previewURL = "";
+let componentLabel = "";
 let streamPreview = null;
 let previewTimer = 0;
 let lastPreviewAt = 0;
 let outputDimensions = "";
 let outputInfo = "";
 let started = 0;
-let metrics = {};
 let receivedOutput = false;
 let stageLabel = "Submitting";
 let completedTokens = 0;
@@ -74,15 +74,6 @@ async function closeDecodingPanel() {
 function generationStats() {
   const elapsed = ((performance.now() - started) / 1000).toFixed(1);
   return (completedTokens ? completedTokens.toLocaleString() + " tokens · " : "") + elapsed + " s elapsed";
-}
-function showMetrics() {
-  byId("meters").hidden = !completedTokens && !Number.isFinite(metrics.seconds);
-  const values = {decodeRate: metrics.decode_tps, overallRate: metrics.generation_tps,
-    firstTime: metrics.first_token_seconds, totalTime: metrics.seconds};
-  for (const [id, value] of Object.entries(values)) {
-    byId(id).textContent = Number.isFinite(value) ? value.toFixed(2) : "—";
-  }
-  byId("tokenCount").textContent = completedTokens.toLocaleString();
 }
 function controls() {
   byId("generate").disabled = !preparedPNG || Boolean(generating) || online !== true;
@@ -139,11 +130,10 @@ function showResult() {
     if (follow && generating) code.scrollTop = code.scrollHeight;
   }
   byId("outputSize").textContent = outputDimensions || (previewURL ? dimensions : "");
-  byId("resultName").textContent = svgURL ? svgFilename() : previewURL ? (generating ? "Drawing…" : "Partial preview") :
+  byId("resultName").textContent = svgURL ? svgFilename() : previewURL ? (componentLabel || (generating ? "Drawing…" : "Partial preview")) :
     generating ? stageLabel : rawText ? "Partial source available" : "Awaiting output";
   byId("resultInfo").textContent = generating ? generationStats() :
     (outputInfo || (online === false ? "Load an example to explore a saved SVG." : "Choose an image, then select Generate SVG."));
-  showMetrics();
   controls();
 }
 function scheduleResult() {
@@ -159,9 +149,10 @@ function drawPreview() {
   lastPreviewAt = performance.now();
   const root = streamPreview.snapshot(rawText);
   if (!root) return;
-  attachPen(root);
+  componentLabel = root.dataset.previewLabel || "";
+  if (!componentLabel) attachPen(root);
   const previous = previewURL;
-  previewURL = svgBlobURL(originalCanvas(root, inputFrame));
+  previewURL = svgBlobURL(componentLabel ? xmlWriter.serializeToString(root) : originalCanvas(root, inputFrame));
   showResult();
   revoke(previous);
 }
@@ -175,7 +166,7 @@ function stopPreview() {
   streamPreview = null;
 }
 function clearResult() {
-  metrics = {}; completedTokens = 0; receivedOutput = false;
+  completedTokens = 0; receivedOutput = false;
   stopPreview();
   revoke(previewURL); previewURL = "";
   lastPreviewAt = 0;
@@ -313,21 +304,19 @@ async function generate() {
         notice("Encoding image and prefilling" + (item.prompt_tokens ? " · " + item.prompt_tokens.toLocaleString() + " input tokens" : "") + "…", "busy");
       }
       if (Number.isFinite(item.completion_tokens)) completedTokens = item.completion_tokens;
-      if (Number.isFinite(item.decode_tps)) metrics.decode_tps = item.decode_tps;
       if (item.text) {
         if (!receivedOutput) { receivedOutput = true; stageLabel = "Decoding"; notice("Decoding · live preview and source", "busy"); }
         rawText += item.text; schedulePreview(); scheduleResult();
       }
       if (item.finish) {
         finished = true;
-        metrics = {...metrics, ...item.usage};
-        completedTokens = metrics.completion_tokens ?? completedTokens;
+        completedTokens = item.usage?.completion_tokens ?? completedTokens;
         const finalSVG = item.svg ?? rawText;
         if (item.finish === "length" && !finalSVG.includes("</svg>")) {
           throw new Error("Output limit reached (" + (outputLimit ?? completedTokens).toLocaleString("en-US") + " tokens). The partial source is available.");
         }
         installSVG(finalSVG);
-        const repairNote = metrics.repaired ? " · duplicate attributes repaired" : "";
+        const repairNote = item.usage?.repaired ? " · duplicate attributes repaired" : "";
         outputInfo = "Generated · " + prettyBytes(new Blob([svgText]).size) + repairNote;
         notice("SVG ready to preview, copy or download.", "ok");
       }

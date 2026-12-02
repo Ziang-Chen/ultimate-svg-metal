@@ -5,11 +5,11 @@
   <meta name="color-scheme" content="dark">
   <title>Unlimited SVG · Local vector workbench</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/assets/style.css?v=dark4">
-  <script defer src="/assets/svg-preview.js"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=dark5">
+  <script defer src="/assets/svg-preview.js?v=6"></script>
   <script defer src="/assets/records.js"></script>
-  <script defer src="/assets/workbench.js?v=dark4"></script>
-  <script defer src="/assets/telemetry.js?v=dark4"></script>
+  <script defer src="/assets/workbench.js?v=6"></script>
+  <script defer src="/assets/telemetry.js?v=dark5"></script>
 </head>
 <body>
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -57,19 +57,14 @@
     </section>
   </div>
   <div class="status-line" role="status" aria-live="polite" id="statusLine" hidden><i></i><span id="statusText"></span></div>
-  <dl class="meters" id="meters" hidden>
-    <div><dt>Decode rate</dt><dd><b id="decodeRate">—</b> tok/s</dd></div>
-    <div><dt>Overall rate</dt><dd><b id="overallRate">—</b> tok/s</dd></div>
-    <div><dt>Output tokens</dt><dd><b id="tokenCount">—</b></dd></div>
-    <div><dt>First token</dt><dd><b id="firstTime">—</b> s</dd></div>
-    <div><dt>Inference time</dt><dd><b id="totalTime">—</b> s</dd></div>
-  </dl>
   <section class="queue" aria-labelledby="queueHeading">
     <div class="queue-head"><h2 id="queueHeading">Queue</h2><span id="queueCount"></span></div>
     <p id="queueState" role="status">Connecting to queue…</p>
     <div id="queueWrap" hidden><table><thead><tr><th>File</th><th>Phase</th><th>Position</th><th>Tokens</th><th>Elapsed</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="queueRows"></tbody></table></div>
     <p id="queueError" role="alert" hidden></p>
   </section>
+  <details class="telemetry-panel" id="telemetryPanel" open>
+    <summary>Performance dashboards</summary>
   <div class="dash-scroll" tabindex="0" role="region" aria-label="Live performance dashboards, scroll horizontally on small screens">
     <div class="dashboards">
       <section class="dashboard" aria-labelledby="systemHeading">
@@ -87,6 +82,7 @@
     </div>
   </div>
   <p id="telemetryStatus" role="status">Waiting for telemetry…</p>
+  </details>
 </main>
 <dialog id="imageDialog" aria-labelledby="imageDialogTitle"><div class="viewer-head"><h2 id="imageDialogTitle">Image viewer</h2><div class="viewer-actions"><div class="tabs" role="group" aria-label="Image zoom"><button type="button" id="viewerFit" aria-pressed="true">Fit</button><button type="button" id="viewerActual" aria-pressed="false">100%</button></div><button type="button" id="viewerClose" class="button">Close</button></div></div><div id="viewerPort" tabindex="0" aria-label="Image viewport. Scroll to pan at actual size."><img id="viewerImage" alt="" draggable="false"></div></dialog>
 <dialog id="gifDialog" aria-labelledby="gifTitle"><div class="gif-heading"><h2 id="gifTitle">GIF replay & export</h2><button type="button" id="gifClose" class="button" autofocus>Close</button></div><div id="gifMount"></div></dialog>

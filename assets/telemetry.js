@@ -76,17 +76,43 @@
       axis.lastElementChild.textContent = formatTime(end);
     }
   }
-  let timer, polling = false;
+  const panel = element("telemetryPanel");
+  const storageKey = "unlimited-svg.telemetry-open";
+  try {
+    if (panel && localStorage.getItem(storageKey) === "false") panel.open = false;
+  } catch { /* Storage may be disabled. */ }
+
+  let timer, request;
+  const visible = () => (!panel || panel.open) && !document.hidden;
   async function poll() {
-    if (polling) return;
-    clearTimeout(timer); polling = true;
+    if (!visible() || request) return;
+    const controller = new AbortController();
+    request = controller;
     try {
-      const response = await fetch("/api/telemetry",{cache:"no-store"});
+      const response = await fetch("/api/telemetry", {cache:"no-store", signal:controller.signal});
       if (!response.ok) throw new Error();
-      render(await response.json());
-    } catch { element("telemetryStatus").textContent = "Telemetry unavailable. Reconnecting…"; }
-    finally { polling = false; timer = setTimeout(poll, document.hidden ? 5000 : 1000); }
+      const data = await response.json();
+      if (visible() && !controller.signal.aborted) render(data);
+    } catch {
+      if (visible() && !controller.signal.aborted) {
+        element("telemetryStatus").textContent = "Telemetry unavailable. Reconnecting…";
+      }
+    } finally {
+      if (request === controller) {
+        request = null;
+        if (visible()) timer = setTimeout(poll, 1000);
+      }
+    }
   }
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
-  poll();
+  function syncPolling() {
+    clearTimeout(timer);
+    if (visible()) poll();
+    else { request?.abort(); request = null; }
+  }
+  panel?.addEventListener("toggle", () => {
+    try { localStorage.setItem(storageKey, String(panel.open)); } catch { /* Optional preference. */ }
+    syncPolling();
+  });
+  document.addEventListener("visibilitychange", syncPolling);
+  syncPolling();
 })();
