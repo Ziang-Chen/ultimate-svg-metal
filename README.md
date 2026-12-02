@@ -32,13 +32,16 @@ The CLI reuses the running model when available. Omit the output path to save th
 
 ## Model and performance
 
-Selected sticker conversions near 70 tok/s on an Apple M5 with 16 GB of unified memory, using the original BF16 weights and greedy decoding. Each row shows one completed run. Click a thumbnail to inspect the original PNG or generated SVG.
+Selected completed conversions within 10% of 70 tok/s on an Apple M5 with 16 GB of unified memory. Each row pairs the input PNG with the SVG from that run. Click either image for the full-size file.
 
-| Example | Input PNG | Generated SVG | Output tokens | Decode speed |
-| --- | :---: | :---: | ---: | ---: |
-| Tangerine cat | [<img src="assets/tangerine-cat.png" width="96" alt="Tangerine cat input">](assets/tangerine-cat.png) | [<img src="assets/tangerine-cat.svg" width="96" alt="Tangerine cat SVG">](assets/tangerine-cat.svg) | 1,573 | **67.0 tok/s** |
+| Example | Input PNG | Generated SVG | Decoder | Output tokens | Avg. decode speed |
+| --- | :---: | :---: | --- | ---: | ---: |
+| Tangerine cat | [<img src="assets/tangerine-cat.png" width="90" alt="Tangerine cat input">](assets/tangerine-cat.png) | [<img src="assets/tangerine-cat.svg" width="90" alt="Tangerine cat output">](assets/tangerine-cat.svg) | Default greedy | 1,573 | **67.0 tok/s** |
+| Mountain icon | [<img src="examples/mountains.png" width="90" alt="Mountain icon input">](examples/mountains.png) | [<img src="examples/mountains.svg" width="90" alt="Mountain icon output">](examples/mountains.svg) | Full-vocabulary greedy | 154 | **74.95 tok/s** |
 
-Decode speed is the average from the first output token to the last: `(output tokens − 1) / decoding seconds`. Image encoding, prompt processing, and queue time are excluded. The live dashboard samples throughput once per second.
+The server measures decode speed from the first output token to the last, using `(output tokens − 1) / elapsed decoding seconds`. The timer excludes image encoding and prefill. The live dashboard shows one-second intervals.
+
+[Browse the runnable PNG and SVG examples](examples).
 
 The checkpoint contains 3.34B parameters, with about 0.5B active per decoding step. The default decoder shortlists candidates with a Q4 index and scores them with the original BF16 weights. For full vocabulary projection, restart with `SVG_SCREENED_HEAD=0 bash Run.command`. [Checkpoint hashes](bf16.sha256) · [Pinned dependencies](uv.lock).
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g id="background">
+    <path fill="#fff" d="M0 0H1024V1024H0Z"/>
+  </g>
+  <g id="sun">
+    <circle cx="697" cy="255" r="94" fill="#F2A63D"/>
+  </g>
+  <g id="rear-mountain">
+    <path fill="#1B6B77" d="M118 816 430 368 692 816Z"/>
+  </g>
+  <g id="front-mountain">
+    <path fill="#6B9F9B" d="M442 816 698 496 918 816Z"/>
+  </g>
+</svg>
