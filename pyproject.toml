@@ -1,0 +1,8 @@
+[project]
+name = "unlimited-svg-mac-launcher"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["unlimited-svg-mlx==0.1.0", "fastapi==0.165.0", "uvicorn==0.55.0"]
+
+[tool.uv]
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]

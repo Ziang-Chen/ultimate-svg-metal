@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Unlimited SVG · Local vector workbench</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/style.css?v=dark4">
+  <script defer src="/assets/svg-preview.js"></script>
+  <script defer src="/assets/records.js"></script>
+  <script defer src="/assets/workbench.js?v=dark4"></script>
+  <script defer src="/assets/telemetry.js?v=dark4"></script>
+</head>
+<body>
+<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-sample" viewBox="0 0 24 24"><path d="M8 7H5V4m.2 3.2A8.1 8.1 0 1 1 4 14"/></symbol>
+  <symbol id="i-vector" viewBox="0 0 24 24"><path d="M4 19C4 10 9 5 20 5M4 12V5h8"/><rect x="2" y="17" width="4" height="4" rx=".65"/><rect x="18" y="3" width="4" height="4" rx=".65"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h5m5 0h8M3 17h10m5 0h3"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+</svg>
+<main class="deck">
+  <header class="mast">
+    <div class="identity"><h1>Unlimited <em>SVG</em><b>.</b></h1>
+      <p>Local vector workbench <span aria-hidden="true">/</span> <span class="engine">MLX · Metal · BF16</span></p>
+    </div>
+    <div class="master"><span class="service-state" id="health"><i></i><span>Connecting…</span></span>
+      <button type="button" id="cancel" class="button stop" hidden>Stop</button>
+      <button type="button" id="generate" class="trigger" disabled><i class="dial" aria-hidden="true"><i></i></i><span>Generate SVG</span></button>
+    </div>
+  </header>
+  <details class="decoding" id="decodingPanel">
+    <summary><svg class="icon"><use href="#i-tune"/></svg><strong>Decoding settings</strong><span id="decodingSummary">Greedy decoding</span><i aria-hidden="true"></i></summary>
+    <form id="decodingForm">
+      <div class="decoding-grid">
+        <div class="setting"><label for="temperature">Temperature</label><input id="temperature" type="number" name="temperature" value="0" min="0" max="2" step="any" required aria-describedby="temperatureHint"><input id="temperatureRange" type="range" min="0" max="2" step=".1" value="0" aria-label="Adjust temperature"><small id="temperatureHint">Use 0 for greedy decoding. Range 0–2.</small></div>
+        <label class="setting">Top-p<input type="number" name="top_p" value="1" min="0" max="1" step="any" required><small>Cumulative probability, greater than 0 and up to 1.</small></label>
+        <label class="setting">Top-k<input type="number" name="top_k" value="0" min="-1" step="1" required><small>Number of candidates. Set 0 or −1 to disable.</small></label>
+        <label class="setting">Repetition penalty<input type="number" name="repetition_penalty" value="1" min="0" step="any" required><small>Default 1. Increase to discourage repetition.</small></label>
+      </div>
+      <button type="reset" class="text-button">Reset defaults</button>
+    </form>
+  </details>
+  <div class="panels">
+    <section class="panel" aria-labelledby="sourceHeading">
+      <div class="panel-head"><h2 id="sourceHeading">Input image</h2><button type="button" id="upload" class="button"><svg class="icon"><use href="#i-upload"/></svg>Upload</button><input type="file" id="file" aria-label="Choose an input image" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden></div>
+      <div class="tab-row"><div class="tabs" role="group" aria-label="Input views"><button type="button" data-input-view="original" aria-pressed="true">Original</button><button type="button" data-input-view="model" aria-pressed="false">Model input</button></div><div class="view-tools"><span class="view-caption" id="imageSize"></span><button id="expandInput" class="expand" title="Open input viewer" aria-label="Open input viewer" disabled>⛶</button></div></div>
+      <div class="canvas" id="dropZone"><img class="paper" id="inputImage" src="/assets/sample.png" alt="Input image"><div class="drop-overlay">Drop to replace image</div></div>
+      <div class="panel-foot"><div class="file-info"><strong id="inputName">mountain-badge.png</strong><span id="inputInfo">Preparing image…</span></div><button type="button" id="example" class="text-button"><svg class="icon"><use href="#i-sample"/></svg>Load example</button></div>
+    </section>
+    <section class="panel" aria-labelledby="resultHeading">
+      <div class="panel-head"><h2 id="resultHeading">SVG output</h2><div class="output-actions"><button type="button" id="gifExport" class="text-button" aria-haspopup="dialog" aria-controls="gifDialog">Export GIF</button><button type="button" id="download" class="button" disabled><svg class="icon"><use href="#i-download"/></svg>Download SVG</button></div></div>
+      <div class="tab-row"><div class="tabs" role="group" aria-label="Output views"><button type="button" data-output-view="preview" aria-pressed="true">Preview</button><button type="button" data-output-view="code" aria-pressed="false">Source</button></div><div class="view-tools"><span class="view-caption" id="outputSize"></span><button id="expandResult" class="expand" title="Open SVG viewer" aria-label="Open SVG viewer" disabled>⛶</button></div></div>
+      <div class="canvas" id="resultCanvas"><img class="paper" id="resultImage" alt="Generated SVG" hidden><div class="canvas-empty" id="placeholder"><svg class="icon"><use href="#i-vector"/></svg><span id="emptyLabel">Awaiting conversion</span><code id="liveSnippet" dir="ltr" hidden></code></div><pre id="sourceCode" tabindex="0" aria-label="SVG Source" hidden></pre></div>
+      <div class="panel-foot"><div class="file-info"><strong id="resultName">Awaiting output</strong><span id="resultInfo"></span></div><button type="button" id="copy" class="text-button" disabled><svg class="icon"><use href="#i-copy"/></svg><span>Copy source</span></button></div>
+    </section>
+  </div>
+  <div class="status-line" role="status" aria-live="polite" id="statusLine" hidden><i></i><span id="statusText"></span></div>
+  <dl class="meters" id="meters" hidden>
+    <div><dt>Decode rate</dt><dd><b id="decodeRate">—</b> tok/s</dd></div>
+    <div><dt>Overall rate</dt><dd><b id="overallRate">—</b> tok/s</dd></div>
+    <div><dt>Output tokens</dt><dd><b id="tokenCount">—</b></dd></div>
+    <div><dt>First token</dt><dd><b id="firstTime">—</b> s</dd></div>
+    <div><dt>Inference time</dt><dd><b id="totalTime">—</b> s</dd></div>
+  </dl>
+  <section class="queue" aria-labelledby="queueHeading">
+    <div class="queue-head"><h2 id="queueHeading">Queue</h2><span id="queueCount"></span></div>
+    <p id="queueState" role="status">Connecting to queue…</p>
+    <div id="queueWrap" hidden><table><thead><tr><th>File</th><th>Phase</th><th>Position</th><th>Tokens</th><th>Elapsed</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="queueRows"></tbody></table></div>
+    <p id="queueError" role="alert" hidden></p>
+  </section>
+  <div class="dash-scroll" tabindex="0" role="region" aria-label="Live performance dashboards, scroll horizontally on small screens">
+    <div class="dashboards">
+      <section class="dashboard" aria-labelledby="systemHeading">
+        <header><h2 id="systemHeading">System</h2><small id="monitorPeriod">Live utilization</small></header>
+        <div class="chart-block"><div class="chart-head"><span><i class="marker cpu"></i>CPU <b id="cpuNow">—</b></span><span><i class="marker gpu"></i><span id="gpuLabel">GPU</span> <b id="gpuNow">—</b></span></div><div class="chart" id="systemChart" aria-label="CPU and GPU utilization in percent"></div></div>
+        <div class="chart-block"><div class="chart-head"><span><i class="marker memory"></i><span id="memoryLabel">GPU memory in use</span> <b id="memoryNow">—</b></span><small>Apple shared memory</small></div><div class="chart" id="memoryChart" aria-label="GPU unified memory in use in GiB"></div></div>
+        <div class="time-axis"><time></time><span>Local time</span><time></time></div>
+      </section>
+      <section class="dashboard" aria-labelledby="generationHeading">
+        <header><h2 id="generationHeading">Generation</h2><small id="monitorStage">Waiting for samples</small></header>
+        <div class="chart-block"><div class="chart-head"><span><i class="marker rate"></i>Interval rate <b id="rateNow">—</b></span><small>tok/s</small></div><div class="chart" id="rateChart" aria-label="Interval output tokens per second"></div></div>
+        <div class="chart-block"><div class="chart-head"><span><i class="marker total"></i>Cumulative output <b id="countNow">—</b></span><small>tokens per job</small></div><div class="chart" id="countChart" aria-label="Cumulative output tokens per job"></div></div>
+        <div class="time-axis"><time></time><span>Local time</span><time></time></div>
+      </section>
+    </div>
+  </div>
+  <p id="telemetryStatus" role="status">Waiting for telemetry…</p>
+</main>
+<dialog id="imageDialog" aria-labelledby="imageDialogTitle"><div class="viewer-head"><h2 id="imageDialogTitle">Image viewer</h2><div class="viewer-actions"><div class="tabs" role="group" aria-label="Image zoom"><button type="button" id="viewerFit" aria-pressed="true">Fit</button><button type="button" id="viewerActual" aria-pressed="false">100%</button></div><button type="button" id="viewerClose" class="button">Close</button></div></div><div id="viewerPort" tabindex="0" aria-label="Image viewport. Scroll to pan at actual size."><img id="viewerImage" alt="" draggable="false"></div></dialog>
+<dialog id="gifDialog" aria-labelledby="gifTitle"><div class="gif-heading"><h2 id="gifTitle">GIF replay & export</h2><button type="button" id="gifClose" class="button" autofocus>Close</button></div><div id="gifMount"></div></dialog>
+</body></html>
