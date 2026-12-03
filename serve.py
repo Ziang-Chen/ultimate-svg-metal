@@ -24,7 +24,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 import uvicorn
 
 from checkpoint import VARIANTS, is_installed, verify_existing
-from model_service import CACHE, MAX_BYTES, JobError, ModelService, open_bitmap
+from model_service import CACHE, MAX_BYTES, JobError, ModelService, WorkerUnavailable, open_bitmap
 from telemetry import SystemSampler
 
 ROOT = Path(__file__).resolve().parent
@@ -88,25 +88,30 @@ class ModelQueue:
         self.stopping = False
         self.model = model
         self.loaded_path = None
+        self.loaded_precision = None
+        self.exit_watcher = None
+        self.can_restart = True
+        self.recovering = False
         self.waiting = deque()
         self.active = None
         self.worker = None
 
     def submit(self, data, options, filename=None, precision=None):
-        if self.switch_task is not None or self.stopping:
+        if self.stopping or (self.switch_task is not None and not self.recovering):
             raise HTTPException(409, "The model is changing. Wait for it to be ready.")
-        if not self.model.ready:
-            raise HTTPException(503, "The model is offline. Select an installed weight version.")
-        if precision is not None and precision != self.model.precision:
+        if not self.model.ready and not self.recovering:
+            if self.loaded_precision and self.can_restart and self.active is None:
+                self.recover()
+            else:
+                raise HTTPException(503, "The model is offline. Select an installed weight version.")
+        selected = self.loaded_precision if self.recovering else self.model.precision
+        if precision is not None and precision != selected:
             raise HTTPException(409, "The active weight version changed. Retry with the selected version.")
         name = (filename or "").replace("\\", "/").rsplit("/", 1)[-1]
         name = "".join(char for char in name if char.isprintable()).strip()[:200]
         job = Job(data, options, name if name not in ("", ".", "..") else "Input image")
         self.waiting.append(job)
-        if self.active is None:
-            self.start_next()
-        else:
-            self.update_positions()
+        self.start_next()
         return job
 
     def update_positions(self):
@@ -116,13 +121,13 @@ class ModelQueue:
                 job.events.put_nowait({"stage": "queued", "position": position})
 
     def start_next(self):
-        if self.waiting and not self.stopping:
+        if self.waiting and self.active is None and not self.stopping and self.switch_task is None and self.model.ready:
             self.active = self.waiting.popleft()
             self.active.started = time.monotonic()
             self.active.position = 0
             self.active.phase = "preparing"
             self.worker = asyncio.create_task(self.run(self.active))
-            self.update_positions()
+        self.update_positions()
 
     def current(self):
         if self.active is not None:
@@ -169,6 +174,7 @@ class ModelQueue:
                 return
             data, job.data = job.data, b""
             job.svg, usage = await self.model.generate(job.id, data, job.options, record)
+            self.can_restart = True
             if job.cancel.is_set():
                 return
             finish = {"finish": "stop", "usage": usage}
@@ -181,6 +187,12 @@ class ModelQueue:
             if not job.cancel.is_set():
                 job.error_status = exc.status
                 job.events.put_nowait({"error": str(exc)})
+        except WorkerUnavailable as exc:
+            if not job.cancel.is_set():
+                job.error_status = 503
+                job.events.put_nowait({"error": f"{exc} The interrupted image must be submitted again."})
+            if not self.stopping:
+                await self.model.close()
         except Exception:
             if not job.cancel.is_set():
                 log.exception("Model generation failed")
@@ -189,7 +201,34 @@ class ModelQueue:
         finally:
             # A cancelled request retains the GPU slot until decoding actually exits.
             self.active = self.worker = None
-            self.start_next()
+            if self.model.ready:
+                self.start_next()
+            elif not self.stopping:
+                self.recover()
+
+    async def watch_exit(self, process):
+        await process.wait()
+        if process is self.model.process and self.active is None and self.switch_task is None and not self.stopping:
+            self.recover()
+
+    def recover(self):
+        if self.switch_task is not None or self.stopping:
+            return
+        if self.loaded_precision and self.can_restart:
+            # Re-arm after a successful generation or an explicit model selection.
+            self.can_restart = False
+            self.recovering = True
+            self.target = self.loaded_precision
+            self.error = None
+            log.warning("Model worker stopped unexpectedly; reloading %s", self.target)
+            self.switch_task = asyncio.create_task(self.replace_model(self.target, self.loaded_path))
+            return
+        self.error = self.error or "The model worker stopped again. Select the weights to restart it."
+        while self.waiting:
+            job = self.waiting.popleft()
+            job.data = b""
+            job.error_status = 503
+            job.events.put_nowait({"error": self.error})
 
     def model_status(self):
         ready = self.model.ready
@@ -217,18 +256,20 @@ class ModelQueue:
         if startup_path is None and not is_installed(precision):
             raise HTTPException(409, f"Install {VARIANTS[precision].label} before switching to it.")
         self.target = precision
+        self.can_restart = True
         self.error = None
         self.switch_task = asyncio.create_task(self.replace_model(precision, startup_path))
         return self.switch_task
 
     async def replace_model(self, precision, startup_path):
-        previous = self.model.precision if self.model.ready else None
+        previous = self.model.precision if self.model.ready and not self.recovering else None
         previous_path = self.loaded_path
         try:
             path = startup_path or await asyncio.to_thread(verify_existing, precision)
             await self.model.close()
             await self.model.start(precision, path)
             self.loaded_path = path
+            self.loaded_precision = precision
         except Exception as exc:
             self.error = str(exc)
             log.exception("Could not switch to %s", precision)
@@ -241,10 +282,24 @@ class ModelQueue:
                     log.exception("Could not restore %s", previous)
         finally:
             self.target = self.switch_task = None
+            self.recovering = False
+        if not self.stopping:
+            if self.model.ready:
+                if self.exit_watcher is not None:
+                    self.exit_watcher.cancel()
+                self.exit_watcher = asyncio.create_task(self.watch_exit(self.model.process))
+                self.start_next()
+            else:
+                if self.error:
+                    self.can_restart = False
+                self.recover()
         return self.model_status()
 
     async def close(self):
         self.stopping = True
+        if self.exit_watcher is not None:
+            self.exit_watcher.cancel()
+            await asyncio.gather(self.exit_watcher, return_exceptions=True)
         for job in list(self.waiting):
             self.cancel(job)
         running = self.worker
@@ -349,7 +404,7 @@ async def lifespan(app):
         sampling = asyncio.create_task(history.collect(sampler))
         try:
             initial = app.state.initial_precision
-            if app.state.initial_path or is_installed(initial):
+            if os.environ.get("SVG_LAZY_LOAD") != "1" and (app.state.initial_path or is_installed(initial)):
                 queue.begin_switch(initial, app.state.initial_path)
             yield
         finally:
@@ -378,7 +433,7 @@ async def health():
     queue = app.state.queue
     model = queue.model
     return {"model": "baidu/Unlimited-SVG", "precision": model.precision if model.ready else None,
-            "device": model.device, "online": model.ready and queue.switch_task is None,
+            "device": model.device if model.ready else None, "online": model.ready and queue.switch_task is None,
             "busy": queue.active is not None, "queued": len(queue.waiting),
             "state": "switching" if queue.switch_task else "ready" if model.ready else "offline",
             "worker_pid": model.process.pid if model.ready else None}
@@ -387,6 +442,28 @@ async def health():
 def local_request(request: Request):
     if request.headers.get("x-unlimited-svg") != "1":
         raise HTTPException(403, "Submit this request from the local workbench.")
+
+
+@app.post("/api/edit", dependencies=[Depends(local_request)])
+async def edit_component(request: Request):
+    from xml.etree.ElementTree import ParseError
+    from svg_edit import edit
+
+    payload = bytearray()
+    async for chunk in request.stream():
+        if len(payload) + len(chunk) > 2 * 1024 * 1024:
+            raise HTTPException(413, "SVG exceeds the edit size limit.")
+        payload.extend(chunk)
+    try:
+        data = json.loads(payload)
+        if not isinstance(data, dict):
+            raise ValueError("Expected an SVG and an edit instruction.")
+        source, instruction = data.get("svg"), data.get("instruction")
+        if not isinstance(source, str) or not isinstance(instruction, str) or not 0 < len(instruction.strip()) <= 512:
+            raise ValueError("Enter an edit instruction of up to 512 characters.")
+        return await asyncio.to_thread(edit, source, instruction.strip())
+    except (ValueError, ParseError, RecursionError) as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.get("/api/models")

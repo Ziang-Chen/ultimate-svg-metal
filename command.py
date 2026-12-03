@@ -106,7 +106,12 @@ def switch(key):
 
 def serve(key):
     state = health()
+    while state and state.get("state") == "switching" and key is not None:
+        time.sleep(0.5)
+        state = health()
     if state is not None:
+        if key is None and state.get("state") == "offline":
+            key = preferred() if installed() else install([])
         if key and key != state.get("precision"):
             switch(key)
         print(f"Workbench: {service_url()}")
@@ -138,6 +143,8 @@ def show_models(as_json):
 
 
 def remote_convert(image, key, state):
+    if key is None and state.get("state") == "offline":
+        key = preferred()
     if key and state.get("precision") != key:
         switch(key)
     query = {"filename": image.name}

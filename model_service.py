@@ -37,6 +37,10 @@ class JobError(Exception):
         self.status = status
 
 
+class WorkerUnavailable(RuntimeError):
+    """The private worker channel closed or delivered an invalid record."""
+
+
 def open_bitmap(data):
     image = Image.open(BytesIO(data))
     if image.width * image.height > 40_000_000:
@@ -77,25 +81,31 @@ class ModelService:
     async def receive(self):
         line = await self.process.stdout.readline()
         if not line:
-            raise RuntimeError("The model worker exited. Select a weight version to restart it.")
-        return json.loads(line)
+            raise WorkerUnavailable("The model worker exited.")
+        item = json.loads(line)
+        if not isinstance(item, dict):
+            raise WorkerUnavailable("The model worker returned an invalid record.")
+        return item
 
     def send(self, message):
         self.process.stdin.write(json.dumps(message, separators=(",", ":")).encode() + b"\n")
 
     async def generate(self, job_id, data, options, emit):
         if not self.ready:
-            raise JobError("Select an installed weight version to start the model.", 503)
-        self.send({"job": job_id, "bytes": len(data), "options": options})
-        self.process.stdin.write(data)
-        await self.process.stdin.drain()
-        while True:
-            item = await self.receive()
-            if "svg" in item and "usage" in item:
-                return item["svg"], item["usage"]
-            if "error" in item:
-                raise JobError(item["error"], item.get("status", 422))
-            emit(item)
+            raise WorkerUnavailable("The model worker is offline.")
+        try:
+            self.send({"job": job_id, "bytes": len(data), "options": options})
+            self.process.stdin.write(data)
+            await self.process.stdin.drain()
+            while True:
+                item = await self.receive()
+                if "svg" in item and "usage" in item:
+                    return item["svg"], item["usage"]
+                if "error" in item:
+                    raise JobError(item["error"], item.get("status", 422))
+                emit(item)
+        except (OSError, ValueError) as exc:
+            raise WorkerUnavailable("Lost communication with the model worker.") from exc
 
     def cancel(self, job_id):
         if self.ready:

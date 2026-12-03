@@ -25,6 +25,10 @@ const weightPicker = byId("weightVersion");
 let modelState = null;
 let switchingTo = "";
 let healthRequest = 0;
+const editField = byId("editInstruction");
+let editRequest = null;
+let editSource = "";
+const editHistory = [];
 let rawText = "";
 let svgText = "";
 let svgURL = "";
@@ -35,6 +39,7 @@ let previewTimer = 0;
 let lastPreviewAt = 0;
 let outputDimensions = "";
 let outputInfo = "";
+let editedExampleName = "";
 let started = 0;
 let receivedOutput = false;
 let stageLabel = "Submitting";
@@ -44,7 +49,7 @@ let copyTimer = 0;
 let decodingCloseTimer = 0;
 
 const prettyBytes = (n) => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB";
-const svgFilename = () => (file?.name.replace(/\.[^.]+$/, "") || "output") + ".svg";
+const svgFilename = () => editedExampleName || (file?.name.replace(/\.[^.]+$/, "") || "output") + ".svg";
 const revoke = (url) => { if (url) URL.revokeObjectURL(url); };
 
 function notice(text, state = "") {
@@ -81,6 +86,12 @@ function generationStats() {
   return (completedTokens ? completedTokens.toLocaleString() + " tokens · " : "") + elapsed + " s elapsed";
 }
 function controls() {
+  const editable = Boolean(editSource) && !generating && !editRequest;
+  byId("editFields").disabled = !editable;
+  for (const chip of layerChips.values()) chip.disabled = !editable;
+  for (const button of byId("editExampleList").children) button.disabled = !editable;
+  byId("applyEdit").disabled = !editable || !editInstruction() || lastAppliedText === editInstruction();
+  byId("undoEdit").disabled = !editable || !editHistory.length;
   const changingWeights = Boolean(switchingTo) || modelState?.state === "switching";
   weightPicker.disabled = !modelState || changingWeights || Boolean(generating);
   byId("generate").disabled = !preparedPNG || Boolean(generating) || online !== true || changingWeights;
@@ -120,10 +131,13 @@ function showResult() {
   const img = byId("resultImage");
   const code = byId("sourceCode");
   byId("resultCanvas").classList.toggle("code-view", codeView);
-  const displayURL = svgURL || previewURL;
+  const displayURL = draft?.url || svgURL || previewURL;
   img.alt = !svgURL && previewURL && componentLabel ? componentLabel : "Generated SVG";
   byId("expandResult").disabled = !displayURL;
   img.hidden = codeView || !displayURL;
+  byId("layerHit").hidden = codeView || !svgURL || !layerChips.size;
+  updateCanvasTools();
+  if (byId("layerHit").hidden) byId("layerBorder").hidden = true;
   if (displayURL && img.getAttribute("src") !== displayURL) img.src = displayURL;
   if (inputFrame) img.style.setProperty("--image-ratio", inputFrame.width / inputFrame.height);
   byId("placeholder").hidden = codeView || Boolean(displayURL);
@@ -140,8 +154,8 @@ function showResult() {
   byId("outputSize").textContent = outputDimensions || (previewURL && !componentLabel ? dimensions : "");
   byId("resultName").textContent = svgURL ? svgFilename() : previewURL ? (componentLabel || (generating ? "Drawing…" : "Partial preview")) :
     generating ? stageLabel : rawText ? "Partial source available" : "Awaiting output";
-  byId("resultInfo").textContent = generating ? generationStats() :
-    (outputInfo || (online === false ? "Load an example to explore a saved SVG." : "Choose an image, then select Generate SVG."));
+  byId("resultInfo").textContent = draft ? "Preview · Apply edit to save" : generating ? generationStats() :
+    (editHistory.length ? "Edited locally · Download SVG to save" : outputInfo || (online === false ? "Load an example to explore a saved SVG." : "Choose an image, then select Generate SVG."));
   controls();
 }
 function scheduleResult() {
@@ -174,12 +188,20 @@ function stopPreview() {
   streamPreview = null;
 }
 function clearResult() {
+  editRequest?.abort(); editRequest = null;
+  editSource = ""; editHistory.length = 0; editField.value = "";
+  discardDraft();
+  byId("editStatus").textContent = "";
+  byId("editLayers").hidden = true;
+  lastAppliedText=""; clearLayerEditor();
+  byId("layerNames").textContent = "";
+  showEditExamples([]);
   completedTokens = 0; receivedOutput = false;
   stopPreview();
   revoke(previewURL); previewURL = "";
   lastPreviewAt = 0;
   revoke(svgURL);
-  svgURL = ""; svgText = ""; rawText = ""; outputDimensions = ""; outputInfo = "";
+  svgURL = ""; svgText = ""; rawText = ""; outputDimensions = ""; outputInfo = ""; editedExampleName = "";
   byId("resultImage").removeAttribute("src");
   showResult();
 }
@@ -192,7 +214,11 @@ function installSVG(raw) {
   if (!root) {
     throw new Error("The SVG is incomplete or invalid. Open Source to inspect it.");
   }
+  discardDraft();
+  updateEditGuide(root);
   svgText = originalCanvas(root, inputFrame);
+  editSource = source;
+  drawLayerHitMap();
   outputDimensions = dimensions;
   stopPreview();
   revoke(svgURL);
@@ -200,6 +226,143 @@ function installSVG(raw) {
   showResult();
   revoke(previewURL); previewURL = "";
 }
+function toggleEditGuide(button) {
+  const expanded = button.getAttribute("aria-expanded") !== "true";
+  button.setAttribute("aria-expanded", String(expanded));
+  byId(button.getAttribute("aria-controls")).hidden = !expanded;
+}
+for (const toggle of document.querySelectorAll(".edit-tools [aria-controls]")) {
+  toggle.onclick = () => toggleEditGuide(toggle);
+}
+function showEditExamples(commands) {
+  const list = byId("editExampleList");
+  list.replaceChildren();
+  byId("editExampleHint").textContent = commands.length ? "Choose an example, then select Apply edit." :
+    "Load a drawing with named layers or a unique text label to see examples.";
+  for (const command of commands) {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "edit-example"; button.textContent = command;
+    button.onclick = () => {
+      if (byId("editFields").disabled) return;
+      applyExample(command);
+    };
+    list.append(button);
+  }
+}
+function updateEditGuide(root) {
+  const layers = [...root.querySelectorAll(layerSelector)].filter(g => !g.closest("defs, symbol, clipPath, mask, pattern, marker"));
+  const names = layers.map(g => g.id);
+  listLayers(names);
+  byId("editLayers").hidden = !names.length;
+  const target = layers.find(g => g.id === "rocket-hull") ||
+    layers.find(g => g.id !== "background") || layers[0];
+  const commands = [];
+  if (target) {
+    const paintLayer = names.includes("camera-body") && names.includes("background") ? "background" : target.id;
+    commands.push("Recolor " + paintLayer + " to " + (paintLayer === "background" ? "blue" : "purple"));
+    if (target.getAttribute("display") === "none") {
+      commands.push("Show " + target.id);
+    } else {
+      commands.push("Hide " + target.id);
+      commands.push("Set " + target.id + " opacity to " + (target.getAttribute("opacity") === "0.5" ? "80%" : "50%"));
+      if (target.parentNode === root) {
+        commands.push("Move " + target.id + " right 5%", "Rotate " + target.id + " by 15 deg",
+          "Skew " + target.id + " x by 12 deg");
+      }
+    }
+  }
+  const labels = [...root.querySelectorAll("text")].filter(el => !el.children.length && !el.closest("defs"))
+    .map(el => el.textContent);
+  const unique = labels.filter(label => label.trim() && !/["\n\r]/.test(label) &&
+    label.length < 160 && labels.indexOf(label) === labels.lastIndexOf(label));
+  const textSelect = byId("textTarget"), previous = textSelect.value;
+  textSelect.replaceChildren(...unique.map(value => new Option(value,value)));
+  if (unique.includes(previous)) textSelect.value = previous;
+  byId("editAction").querySelector('[value="text"]').disabled = !unique.length;
+  if (byId("editAction").value === "text" && !unique.length) byId("editAction").value = "recolor";
+  const label = unique.find(value => value === "Validation accuracy") || unique[0];
+  if (label) commands.push('Replace "' + label + '" with "' + (label === "Validation accuracy" ? "Training accuracy" : label + " (revised)") + '"');
+  showEditExamples(commands);
+  actionFields();
+}
+function editStatus(message, failed = false) {
+  byId("editStatus").textContent = message;
+  byId("editStatus").classList.toggle("error", failed);
+}
+editField.oninput = () => {
+  readTextControls();
+  if (readPaint(editField.value) || rangeSpecs[byId("editAction").value]) byId("editAdjust").open = true;
+  if (rangeSpecs[byId("editAction").value] && /^.+ (?:-?[\d.]+%|-?[\d.]+ deg)$/i.test(editField.value)) {
+    if (!draftTimer && !previewBusy) draftTimer=setTimeout(renderDraft,100);
+  }
+  showResult();
+};
+function applyExample(command) {
+  discardDraft();
+  const verb = command.split(" ")[0].toLowerCase();
+  const action = {replace:"text",set:"opacity"}[verb] || verb;
+  byId("editAction").value = action;
+  const layer = [...layerChips.keys()].sort((a,b) => b.length-a.length).find(id => command.includes(" " + id + " ") || command.endsWith(" " + id));
+  if (layer && action !== "text") chooseLayer(layer);
+  setCanvasMode(action);
+  if (action === "skew") byId("skewAxis").value = "x";
+  actionFields(true);
+  if (action === "recolor") {
+    const color = readPaint(command).color;
+    byId("paintValue").value = color; byId("paintPicker").value = cssHex(color).slice(0,7);
+  } else if (action === "text") {
+    const [,old,next] = command.match(/^Replace "([^"]+)" with "([^"]+)"$/);
+    byId("textTarget").value = old; byId("newText").value = next;
+  } else if (rangeSpecs[action]) {
+    byId("editAmount").value = command.match(/(-?[\d.]+)(?:%| deg)$/)[1];
+    if (action === "move") byId("editDirection").value = command.split(" ").at(-2);
+    queueDraft();
+  }
+  editField.value=command; byId("editAdjust").open=true; actionFields(); showResult();
+}
+async function requestEdit(svg, instruction, signal) {
+  const response = await fetch("/api/edit", {
+    method: "POST", headers: {"Content-Type": "application/json", "X-Unlimited-SVG": "1"},
+    body: JSON.stringify({svg, instruction}), signal
+  });
+  if (!response.ok) throw new Error(await responseError(response));
+  return response.json();
+}
+byId("editForm").onsubmit = async event => {
+  event.preventDefault();
+  let instruction = editInstruction();
+  if (!instruction || !editSource || generating || editRequest || lastAppliedText===instruction) return;
+  const controller = new AbortController();
+  const paint = readPaint(instruction);
+  if (paint?.color && !paint.from) {
+    const color = cssHex(paint.color);
+    if (!color) { editStatus("Choose a valid CSS color.", true); return; }
+    instruction = "Recolor " + paint.layer + " to " + color;
+  }
+  const source = editSource;
+  const cached = draft?.instruction === instruction ? draft.result : null;
+  discardDraft();
+  editRequest = controller;
+  showResult(); editStatus("Applying edit…");
+  try {
+    const result = cached || await requestEdit(source,instruction,controller.signal);
+    if (editRequest !== controller || editSource !== source) return;
+    commitCanvasEdit(source, result.svg);
+    lastAppliedText=editInstruction(); actionFields();
+    editStatus("Applied to " + result.target + ".");
+  } catch (error) {
+    if (editRequest === controller) editStatus(error.message, true);
+  } finally {
+    if (editRequest === controller) {
+      editRequest = null; showResult();
+    }
+  }
+};
+byId("undoEdit").onclick = () => {
+  if (generating || editRequest || !editHistory.length) return;
+  lastAppliedText=""; editField.value=""; installSVG(editHistory.pop());
+  editStatus("Edit undone."); controls();
+};
 async function responseError(response) {
   try {
     const data = await response.json();
@@ -233,8 +396,9 @@ async function prepare(savedExample) {
     preparedPNG = blob; preparedURL = URL.createObjectURL(blob);
     dimensions = width + " × " + height;
     if (savedExample) {
+      if (savedExample.editLabel) editedExampleName = savedExample.path.split("/").pop() + ".svg";
       rawText = savedExample.svg; installSVG(rawText);
-      outputInfo = "Saved M5 run · BF16 · " + savedExample.run;
+      outputInfo = savedExample.editLabel || ("Saved M5 run · " + savedExample.precision + " · " + savedExample.run);
     } else { notice("Model input ready.", "ok"); }
   } catch (err) {
     if (ticket === revision && !controller.signal.aborted) notice(err.message, "error");
@@ -256,15 +420,16 @@ async function useExample() {
   const option = picker.selectedOptions[0];
   if (!option?.value || generating) return;
   const path = option.value;
+  const inputPath = option.dataset.input || path;
   const request = ++exampleRequest;
   const ticket = revision;
   try {
-    const [png, svg] = await Promise.all([fetch(path + ".png"), fetch(path + ".svg")]);
+    const [png, svg] = await Promise.all([fetch(inputPath + ".png"), fetch(path + ".svg")]);
     if (!png.ok || !svg.ok) throw new Error("The example could not be loaded.");
     const [blob, source] = await Promise.all([png.blob(), svg.text()]);
     if (request !== exampleRequest || revision !== ticket || generating) return;
-    const filename = path.split("/").pop() + ".png";
-    await chooseFile(new File([blob], filename, {type: "image/png"}), {path, svg: source, run: option.dataset.run});
+    const filename = inputPath.split("/").pop() + ".png";
+    await chooseFile(new File([blob], filename, {type: "image/png"}), {path, svg: source, run: option.dataset.run, editLabel: option.dataset.edit, precision: option.dataset.precision || "BF16"});
   } catch (err) {
     if (request === exampleRequest && revision === ticket) {
       picker.value = "";
@@ -526,6 +691,12 @@ document.addEventListener("paste", (event) => {
   const item = [...(event.clipboardData?.items || [])].find((i) => i.kind === "file" && i.type.startsWith("image/"));
   if (item) { event.preventDefault(); chooseFile(item.getAsFile()); }
 });
+setupLayerEditor();
+const requestedExample = new URLSearchParams(location.search).get("example");
+if (requestedExample) {
+  const option = [...byId("example").options].find(item => item.value.split("/").pop() === requestedExample);
+  if (option) option.selected = true;
+}
 health(); useExample();
 setInterval(() => { if (!document.hidden) health(); }, 10000);
 

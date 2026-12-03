@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Unlimited SVG · Local vector workbench</title>
+  <title>Ultimated SVG · Local vector workbench</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/assets/style.css?v=10">
+  <link rel="stylesheet" href="/assets/style.css?v=transform6">
   <script defer src="/assets/svg-preview.js?v=6"></script>
   <script defer src="/assets/records.js"></script>
-  <script defer src="/assets/workbench.js?v=10"></script>
+  <script defer src="/assets/layer-editor.js?v=nocturne1"></script>
+  <script defer src="/assets/canvas-edit.js?v=transform6"></script>
+  <script defer src="/assets/workbench.js?v=nocturne1"></script>
   <script defer src="/assets/telemetry.js?v=dark5"></script>
 </head>
 <body>
@@ -21,10 +23,10 @@
 </svg>
 <main class="deck">
   <header class="mast">
-    <div class="identity"><h1>Unlimited <em>SVG</em><b>.</b></h1>
-      <p>Local vector workbench <span aria-hidden="true">/</span> <span class="engine">MLX · Metal</span> <select id="weightVersion" aria-label="Model weights" title="Select installed weights" disabled><option value="">Weights…</option></select></p>
+    <div class="identity"><h1>Ultimated <em>SVG</em><b>.</b></h1>
+      <p>Based on Baidu’s Unlimited-SVG model</p>
     </div>
-    <div class="master"><span class="service-state" id="health"><i></i><span>Connecting…</span></span>
+    <div class="master"><select id="weightVersion" aria-label="Model weights" title="Select installed weights" disabled><option value="">Weights…</option></select><span class="service-state" id="health"><i></i><span>Connecting…</span></span>
       <button type="button" id="cancel" class="button stop" hidden>Stop</button>
       <button type="button" id="generate" class="trigger" disabled><i class="dial" aria-hidden="true"><i></i></i><span>Generate SVG</span></button>
     </div>
@@ -45,12 +47,13 @@
     <section class="panel" aria-labelledby="sourceHeading">
       <div class="panel-head"><h2 id="sourceHeading">Input image</h2><button type="button" id="upload" class="button"><svg class="icon"><use href="#i-upload"/></svg>Upload</button><input type="file" id="file" aria-label="Choose an input image" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden></div>
       <div class="tab-row"><div class="tabs" role="group" aria-label="Input views"><button type="button" data-input-view="original" aria-pressed="true">Original</button><button type="button" data-input-view="model" aria-pressed="false">Model input</button></div><div class="view-tools"><span class="view-caption" id="imageSize"></span><button id="expandInput" class="expand" title="Open input viewer" aria-label="Open input viewer" disabled>⛶</button></div></div>
-      <div class="canvas" id="dropZone"><img class="paper" id="inputImage" src="/examples/scarf-penguin.png" alt="Input image"><div class="drop-overlay">Drop to replace image</div></div>
-      <div class="panel-foot"><div class="file-info"><strong id="inputName">scarf-penguin.png</strong><span id="inputInfo">Preparing image…</span></div><label class="example-picker">Example
+      <div class="canvas" id="dropZone"><img class="paper" id="inputImage" src="/examples/retro-camera.png" alt="Input image"><div class="drop-overlay">Drop to replace image</div></div>
+      <div class="panel-foot"><div class="file-info"><strong id="inputName">retro-camera.png</strong><span id="inputInfo">Preparing image…</span></div><label class="example-picker">Example
         <select id="example" aria-label="Choose an example">
           <option value="" disabled>Choose example</option>
-          <option value="/examples/scarf-penguin" data-run="2,854 tokens · 107.26 tok/s decode · 29.5 s" selected>Scarf penguin</option>
-          <option value="/examples/retro-camera" data-run="7,977 tokens · 65.29 tok/s decode · 128.3 s">Retro camera</option>
+          <option value="/examples/retro-camera" data-run="7,977 tokens · 65.29 tok/s decode · 128.3 s" selected>Retro camera</option>
+          <option value="/examples/riviera-regatta" data-precision="Q8" data-run="6,267 tokens · 112.66 tok/s decode · 58.3 s">Riviera regatta</option>
+          <option value="/examples/moonlit-regatta" data-input="/examples/riviera-regatta" data-edit="Moonlit regatta · Edited from the Q8 drawing">Moonlit regatta · edited</option>
           <option value="/examples/lighthouse" data-run="5,106 tokens · 77.40 tok/s decode · 95.4 s">Coastal lighthouse</option>
           <option value="/examples/teacup-panda" data-run="9,399 tokens · 63.33 tok/s decode · 170.1 s · T 0.5 · top-p 0.92 · top-k 50">Teacup red panda</option>
           <option value="/examples/validation-accuracy" data-run="983 tokens · 104.27 tok/s decode · 28.3 s · greedy">Validation accuracy chart</option>
@@ -63,10 +66,73 @@
     <section class="panel" aria-labelledby="resultHeading">
       <div class="panel-head"><h2 id="resultHeading">SVG output</h2><div class="output-actions"><button type="button" id="gifExport" class="text-button" aria-haspopup="dialog" aria-controls="gifDialog">Export GIF</button><button type="button" id="download" class="button" disabled><svg class="icon"><use href="#i-download"/></svg>Download SVG</button></div></div>
       <div class="tab-row"><div class="tabs" role="group" aria-label="Output views"><button type="button" data-output-view="preview" aria-pressed="true">Preview</button><button type="button" data-output-view="code" aria-pressed="false">Source</button></div><div class="view-tools"><span class="view-caption" id="outputSize"></span><button id="expandResult" class="expand" title="Open SVG viewer" aria-label="Open SVG viewer" disabled>⛶</button></div></div>
-      <div class="canvas" id="resultCanvas"><img class="paper" id="resultImage" alt="Generated SVG" hidden><div class="canvas-empty" id="placeholder"><svg class="icon"><use href="#i-vector"/></svg><span id="emptyLabel">Awaiting conversion</span><code id="liveSnippet" dir="ltr" hidden></code></div><pre id="sourceCode" tabindex="0" aria-label="SVG Source" hidden></pre></div>
+      <div class="canvas" id="resultCanvas"><img class="paper" id="resultImage" alt="Generated SVG" hidden><iframe id="layerHit" title="Select an SVG layer" sandbox="allow-same-origin" tabindex="-1" hidden></iframe><canvas id="layerBorder" aria-hidden="true" hidden></canvas><div id="scaleHandles" hidden></div><div id="layerToolbar" role="toolbar" aria-label="Selected layer tools" hidden>
+        <strong id="toolbarLayer"></strong>
+        <div class="transform-modes" role="group" aria-label="Transform handles">
+          <button type="button" data-mode="resize" aria-pressed="true" title="Drag a corner to scale or an edge to stretch">Scale / stretch</button>
+          <button type="button" data-mode="rotate" aria-pressed="false" title="Drag the round handle around the layer center">Rotate</button>
+          <button type="button" data-mode="skew" aria-pressed="false" title="Drag an arrow to shear the layer horizontally or vertically">Skew</button>
+        </div>
+        <label>Color <input type="color" id="toolbarColor" value="#2563eb"></label>
+        <button type="button" id="toolbarUndo" class="text-button">Undo</button>
+      </div><div class="canvas-empty" id="placeholder"><svg class="icon"><use href="#i-vector"/></svg><span id="emptyLabel">Awaiting conversion</span><code id="liveSnippet" dir="ltr" hidden></code></div><pre id="sourceCode" tabindex="0" aria-label="SVG Source" hidden></pre></div>
       <div class="panel-foot"><div class="file-info"><strong id="resultName">Awaiting output</strong><span id="resultInfo"></span></div><button type="button" id="copy" class="text-button" disabled><svg class="icon"><use href="#i-copy"/></svg><span>Copy source</span></button></div>
     </section>
   </div>
+  <form id="editForm" class="edit-form" aria-label="Edit the SVG">
+    <h2>Edit SVG</h2>
+    <fieldset id="editFields" disabled>
+      <div class="edit-row"><input id="editInstruction" aria-label="Edit instruction" type="text" maxlength="512" autocomplete="off" placeholder="Select a layer or enter an edit instruction"><button id="applyEdit" class="button" type="submit" disabled>Apply edit</button></div>
+      <details id="editAdjust"><summary>Adjust</summary>
+      <div class="action-row">
+        <label>Action<select id="editAction"><option value="recolor">Recolor</option><option value="move">Move</option><option value="resize">Resize</option><option value="rotate">Rotate</option><option value="skew">Skew</option><option value="opacity">Opacity</option><option value="hide">Hide</option><option value="show">Show</option><option value="text">Replace text</option><option value="custom">Custom command</option></select></label>
+        <label id="targetControl">Layer<select id="editLayer"></select></label>
+        <label id="textControl" hidden>Text<select id="textTarget"></select></label>
+        <label id="replacementControl" hidden>Replace with<input id="newText" type="text" maxlength="240"></label>
+
+        <label id="directionControl" hidden>Direction<select id="editDirection"><option value="right">Right</option><option value="left">Left</option><option value="up">Up</option><option value="down">Down</option></select></label>
+        <label id="skewControl" hidden>Skew axis<select id="skewAxis"><option value="x">Horizontal</option><option value="y">Vertical</option></select></label>
+        <div id="rangeControl" hidden><label for="editAmount" id="rangeLabel">Amount</label><div class="range-line"><input type="range" id="editAmount"><output for="editAmount" id="rangeValue"></output></div></div>
+
+      </div>
+      <div id="editPalette" hidden>
+        <label>Color <input id="paintPicker" type="color" value="#2563eb"></label>
+        <input id="paintValue" type="text" value="#2563eb" aria-label="CSS color or hex" placeholder="#2563eb or royalblue" autocomplete="off" spellcheck="false">
+        <div id="paintSwatches" role="group" aria-label="Color swatches"></div>
+      </div>
+      </details>
+    </fieldset>
+    <div class="edit-tools">
+      <button id="undoEdit" class="text-button" type="button" disabled>Undo</button>
+      <button class="edit-toggle" type="button" aria-controls="layerNames" aria-expanded="true" id="editLayers" hidden>Layer names</button>
+      <button class="edit-toggle" type="button" aria-controls="editCommands" aria-expanded="false">Commands</button>
+      <button class="edit-help-button" type="button" aria-controls="editExamples" aria-expanded="false" aria-label="Edit examples" title="Edit examples">?</button>
+    </div>
+    <div id="layerNames" aria-label="SVG layers"></div>
+    <div id="editCommands" class="edit-guide" hidden>
+      <dl>
+        <dt>Recolor</dt><dd><code>Recolor &lt;layer&gt; to &lt;color&gt;</code></dd>
+        <dt>Palette</dt><dd><code>Palette &lt;layer&gt; #oldhex=#newhex, #oldhex=#newhex</code></dd>
+        <dt>Draw</dt><dd><code>Draw &lt;new-layer&gt; on &lt;group&gt; in #rrggbb M0 0 L10 0 L5 10 Z</code>. Omit the new name to draw into the existing group.</dd>
+        <dt>Move</dt><dd><code>Move &lt;layer&gt; &lt;direction&gt; &lt;percent&gt;%</code></dd>
+        <dt>Resize</dt><dd><code>Resize &lt;layer&gt; to &lt;percent&gt;%</code></dd>
+        <dt>Transform together</dt><dd><code>Resize {layer-a, layer-b} to 80% × 80% at (500, 700)</code></dd>
+        <dt>Rotate</dt><dd><code>Rotate &lt;layer&gt; by &lt;degrees&gt; deg</code></dd>
+        <dt>Skew</dt><dd><code>Skew &lt;layer&gt; x by &lt;degrees&gt; deg</code> (use y for vertical)</dd>
+        <dt>Opacity</dt><dd><code>Set &lt;layer&gt; opacity to &lt;percent&gt;%</code></dd>
+        <dt>Hide</dt><dd><code>Hide &lt;layer&gt;</code></dd>
+        <dt>Show</dt><dd><code>Show &lt;layer&gt;</code></dd>
+        <dt>Replace text</dt><dd><code>Replace "&lt;old text&gt;" with "&lt;new text&gt;"</code></dd>
+      </dl>
+      <p>Enter an instruction above or open Adjust to choose an action and a layer. Recolor accepts a color name or hex value. To change just one hue, use <code>Recolor &lt;layer&gt; from red to blue</code>. Move left, right, up or down by a percentage of the canvas.</p>
+      <p>To target a repeated symbol, use <code>leftmost</code>, <code>second from left</code>, <code>third from left</code> or <code>rightmost</code>, as in <code>Hide rightmost wheel in bicycle wheels</code>.</p>
+    </div>
+    <div id="editExamples" class="edit-guide" hidden>
+      <p id="editExampleHint">Load a saved example or generate an SVG to see commands for its layers.</p>
+      <div id="editExampleList"></div>
+    </div>
+    <p id="editStatus" role="status" aria-live="polite"></p>
+  </form>
   <div class="status-line" role="status" aria-live="polite" id="statusLine" hidden><i></i><span id="statusText"></span></div>
   <section class="queue" aria-labelledby="queueHeading">
     <div class="queue-head"><h2 id="queueHeading">Queue</h2><span id="queueCount"></span></div>

@@ -109,6 +109,81 @@ class SwitchingTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotEqual(status["worker_pid"], first.pid)
         self.assertIsNotNone(first.returncode)
 
+    async def wait_for_state(self, predicate):
+        async with asyncio.timeout(5):
+            while not predicate():
+                await asyncio.sleep(0.01)
+
+    async def test_idle_exit_recovers_same_weights_and_repeated_exit_stays_offline(self):
+        first = self.queue.model.process
+        first.kill()
+        await self.wait_for_state(lambda: self.queue.model.ready and self.queue.model.process is not first)
+        second = self.queue.model.process
+        self.assertEqual(self.queue.model.precision, "bf16")
+        self.assertIsNotNone(first.returncode)
+        second.kill()
+        await self.wait_for_state(lambda: self.queue.model_status()["error"] is not None)
+        self.assertEqual(self.queue.model_status()["state"], "offline")
+        with self.assertRaises(HTTPException):
+            self.queue.submit(b"next", {})
+        status = await self.queue.begin_switch("bf16")
+        self.assertEqual(status["active"], "bf16")
+        self.assertNotEqual(status["worker_pid"], second.pid)
+
+    async def test_active_exit_fails_only_interrupted_job_and_preserves_fifo(self):
+        active = self.queue.submit(b"hold", {})
+        self.assertEqual((await active.events.get())["stage"], "prefill")
+        queued = self.queue.submit(b"next", {})
+        first = self.queue.model.process
+        first.kill()
+        event = await asyncio.wait_for(active.events.get(), 3)
+        self.assertIn("interrupted", event["error"])
+        self.assertEqual(active.error_status, 503)
+        await self.wait_for_state(lambda: queued.svg == "<svg/>")
+        self.assertIsNotNone(first.returncode)
+        self.assertIsNot(self.queue.model.process, first)
+        self.assertTrue(self.queue.can_restart)
+
+    async def test_jobs_submitted_during_recovery_keep_order_and_can_cancel(self):
+        loading, resume = asyncio.Event(), asyncio.Event()
+        start = self.queue.model.start
+
+        async def delayed_start(precision, checkpoint):
+            loading.set()
+            await resume.wait()
+            await start(precision, checkpoint)
+
+        with patch.object(self.queue.model, "start", delayed_start):
+            self.queue.model.process.kill()
+            await asyncio.wait_for(loading.wait(), 3)
+            with self.assertRaises(HTTPException) as wrong_weights:
+                self.queue.submit(b"bad", {}, precision="q8")
+            self.assertEqual(wrong_weights.exception.status_code, 409)
+            first = self.queue.submit(b"hold", {}, precision="bf16")
+            removed = self.queue.submit(b"remove", {})
+            last = self.queue.submit(b"next", {})
+            self.assertEqual(self.queue.cancel(removed), "cancelled")
+            self.assertEqual([job.id for job in self.queue.waiting], [first.id, last.id])
+            resume.set()
+            await self.wait_for_state(lambda: first.phase == "prefill")
+            self.assertIs(self.queue.active, first)
+            self.assertEqual(last.position, 1)
+            self.queue.cancel(first)
+            await self.wait_for_state(lambda: last.svg == "<svg/>" and self.queue.active is None)
+
+    async def test_failed_recovery_finishes_queued_jobs_and_allows_manual_retry(self):
+        active = self.queue.submit(b"hold", {})
+        await active.events.get()
+        queued = self.queue.submit(b"next", {})
+        # The worker refuses any checkpoint whose path ends in 'broken'.
+        self.queue.loaded_path = self.root / "broken"
+        self.queue.model.process.kill()
+        await self.wait_for_state(lambda: self.queue.model_status()["error"] == "invalid weights")
+        await self.wait_for_state(lambda: not self.queue.waiting and self.queue.switch_task is None)
+        self.assertEqual(queued.error_status, 503)
+        self.assertFalse(self.queue.model.ready)
+        self.assertEqual((await self.queue.begin_switch("q8"))["active"], "q8")
+
     async def test_missing_target_preserves_running_model(self):
         first = self.queue.model.process
         with patch("serve.is_installed", return_value=False), self.assertRaises(HTTPException):
