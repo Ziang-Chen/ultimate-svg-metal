@@ -22,7 +22,7 @@ On a 16 GB Apple M5, all three weights decoded fastest on the toy rocket in the 
 
 ## Inside the workbench
 
-![Full workbench with the input and generated camera, job queue and performance dashboards](docs/images/retro-camera-workbench.jpg)
+![The original orange camera and its generated SVG above the layer editor, job queue and performance dashboards](docs/images/retro-camera-layer-editor.jpg)
 
 Choose **Riviera regatta** to edit the daytime drawing or **Moonlit regatta · edited** to start with the night scene. Click a sail to select its outline. Drag to move it, use **Scale / stretch**, **Rotate** or **Skew** to change its shape, or type `Recolor main-sail to ivory`. Each gesture updates the text command below the canvas. **Undo** steps back one edit.
 
