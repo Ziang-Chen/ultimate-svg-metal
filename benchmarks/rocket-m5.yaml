@@ -180,3 +180,134 @@ experiments:
     - 141.328
     - 153.525
     same_svg: true
+decoder_trials:
+  date: '2026-12-03'
+  weights: q8
+  complete_rocket_runs:
+    output_tokens: 2006
+    all_match_reference_sha256: true
+    fused_experts:
+    - pair: 1
+      mode: stock
+      decode_tok_s: 119.048
+      ttft_s: 2.256
+    - pair: 1
+      mode: fused-experts
+      decode_tok_s: 112.707
+      ttft_s: 3.137
+    - pair: 2
+      mode: fused-experts
+      decode_tok_s: 110.486
+      ttft_s: 2.669
+    - pair: 2
+      mode: stock
+      decode_tok_s: 103.327
+      ttft_s: 2.978
+    sequence_kv:
+    - pair: 1
+      mode: stock
+      decode_tok_s: 146.546
+      ttft_s: 2.13
+    - pair: 1
+      mode: sequence-kv
+      decode_tok_s: 145.742
+      ttft_s: 2.311
+    - pair: 2
+      mode: sequence-kv
+      decode_tok_s: 140.085
+      ttft_s: 2.438
+    - pair: 2
+      mode: stock
+      decode_tok_s: 147.87
+      ttft_s: 2.616
+    sequence_kv_fresh_process:
+    - mode: stock
+      decode_tok_s: 161.122
+      ttft_s: 1.731
+    - mode: sequence-kv
+      decode_tok_s: 153.94
+      ttft_s: 1.529
+  combined_prototypes_in_run_order:
+  - mode: stock
+    decode_tok_s: 120.929
+    same_svg_bytes: true
+  - mode: fused_experts_and_sequence_kv
+    decode_tok_s: 131.559
+    same_svg_bytes: true
+  - mode: fused_experts_sequence_kv_and_router
+    decode_tok_s: 131.753
+    same_svg_bytes: true
+  - mode: stock
+    decode_tok_s: 142.993
+    same_svg_bytes: true
+  - mode: fused_experts_sequence_kv_and_router
+    decode_tok_s: 137.394
+    same_svg_bytes: true
+  - mode: fused_experts_and_sequence_kv
+    decode_tok_s: 144.595
+    same_svg_bytes: true
+  - mode: stock
+    decode_tok_s: 142.602
+    same_svg_bytes: true
+  fixed_prefix_replay:
+    warmup_steps: 8
+    measured_steps_per_window: 112
+    units: median ms per step across windows of the same variant
+    all_token_ids_equal: true
+    results:
+      sequence_kv:
+        256:
+          stock: 6.193
+          timekv: 6.132
+        1536:
+          stock: 6.708
+          timekv: 6.78
+      fused_experts:
+        256:
+          stock: 6.008
+          expert_exact_silu: 6.112
+        1536:
+          stock: 6.645
+          expert_exact_silu: 6.638
+      expert_tile_sweep:
+        256:
+          stock: 8.061
+          2x128: 7.205
+          8x128: 7.116
+          4x256: 8.002
+        1536:
+          stock: 8.829
+          2x128: 9.146
+          8x128: 9.371
+          4x256: 9.217
+  isolated_routed_projections:
+    prefix: 256
+    moe_layers: 11
+    pairs: 9
+    stock_median_ms: 2.756
+    fused_median_ms: 2.675
+    identical_layer_outputs: 11
+    method: Replay all eleven captured expert inputs with a single synchronization per pass.
+  sequence_kv_output_checks:
+    toy-rocket:
+      output_tokens: 2006
+      same_svg_bytes: true
+    frog-mug:
+      output_tokens: 1881
+      same_svg_bytes: true
+    validation-accuracy:
+      output_tokens: 916
+      same_svg_bytes: true
+  initial_cache_layout_only_trials:
+  - mode: sequence-kv
+    decode_tok_s: 150.678
+  - mode: stock
+    decode_tok_s: 141.957
+  - mode: stock
+    decode_tok_s: 109.551
+  - mode: sequence-kv
+    decode_tok_s: 137.641
+  - mode: stock
+    decode_tok_s: 136.662
+  - mode: sequence-kv
+    decode_tok_s: 142.867

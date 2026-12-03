@@ -98,13 +98,26 @@ I replayed 64 single-token steps at two points in the Q8 drawing. Each stage bel
 
 At 200 tok/s the budget is **5 ms per token**. The decoder body alone exceeded that budget at both positions. A finer replay spent more time in the feed-forward blocks than in attention, with routed experts taking longer than shared experts. The extra synchronization in the finer replay increases the measured times.
 
-The fastest complete Q8 run in these experiments was **153.53 tok/s** with the stock decoder. Packing Q/K/V and MLP projections averaged 143.81 tok/s against 144.38 for the adjacent stock runs. Compiling the packed MLP averaged 121.01 tok/s. Submitting four steps at a time gave inconsistent gains. A single-model experiment that proposed up to four tokens from earlier in the same drawing reached 86.54 tok/s and changed the SVG. The workbench keeps the stock Q8 decoder. [Per-run measurements and output checks](benchmarks/rocket-m5.yaml)
+Stock Q8 peaked at **153.53 tok/s** in the earlier projection and scheduling experiments. Packing Q/K/V and MLP projections averaged 143.81 tok/s against 144.38 for the adjacent stock runs. Compiling the packed MLP averaged 121.01 tok/s. Submitting four steps at a time gave inconsistent gains. A single-model experiment that proposed up to four tokens from earlier in the same drawing reached 86.54 tok/s and changed the SVG. [Per-run measurements and output checks](benchmarks/rocket-m5.yaml)
+
+I also tried changing the decoder body. These are **complete Q8 rocket runs**. I reversed the order for the second pair and checked each SVG against the saved 2,006-token drawing.
+
+| Change | Stock decode (tok/s) | Modified decode (tok/s) |
+| --- | ---: | ---: |
+| Fuse the selected experts’ gate, up projection and SwiGLU in Metal | 119.05, 103.33 | 112.71, 110.49 |
+| Use a single-image loop with KV entries stored in token order | 146.55, 147.87 | 145.74, 140.09 |
+
+On a fixed set of expert inputs from token 256, fusion took **2.675 ms** across eleven layers versus **2.756 ms** with stock MLX. All eleven output tensors matched. Fusion still reads the selected Q8 weights for both projections. For scale, the gate, up and down projections of the six active experts across eleven layers contain **241 MB** of weights and affine metadata per step. Actual memory traffic depends on cache reuse.
+
+One more full run in a fresh process reached **161.12 tok/s** with stock Q8 and **153.94 tok/s** with the new KV layout. The KV change also gave mixed results across positions. At token 256 the original and new layouts took **6.19 and 6.13 ms/token**. At token 1,536 they took **6.71 and 6.78 ms/token**. The rocket, frog mug and accuracy chart all matched their saved Q8 SVGs byte for byte. Both candidates are available in the benchmark for comparison. The workbench uses the stock decoder.
 
 To reproduce the complete conversions and the Q8 stage profile, stop the workbench and run these commands in order. The benchmark shares the workbench’s single-model lock. Each JSON line reports a measurement or an output check.
 
 ```sh
 .venv/bin/python benchmarks/rocket.py bf16 --runs 3
 .venv/bin/python benchmarks/rocket.py q8 --runs 3 --profile
+.venv/bin/python benchmarks/decoder.py fused-experts --pairs 2
+.venv/bin/python benchmarks/decoder.py sequence-kv --pairs 2
 ```
 
 <details>

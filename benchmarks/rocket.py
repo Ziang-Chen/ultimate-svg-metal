@@ -29,10 +29,11 @@ def emit(**record):
     print(json.dumps(record), flush=True)
 
 
-def complete_runs(model, image_path, expected, runs):
+def complete_runs(model, image_path, expected, runs, **labels):
     import mlx.core as mx
     from inference import run_generation
 
+    matched = True
     with TemporaryDirectory() as archive:
         model.archive_dir = Path(archive)
         for index in range(1, runs + 1):
@@ -42,7 +43,10 @@ def complete_runs(model, image_path, expected, runs):
             with Image.open(image_path) as image:
                 svg, metrics = run_generation(model, image, cancel=Event(), emit=lambda event: None)
             digest = sha256(svg.encode()).hexdigest()
-            emit(kind="complete", run=index, svg_sha256=digest, matches_reference=digest == expected, **metrics)
+            matched = matched and digest == expected
+            emit(kind="complete", run=index, svg_sha256=digest,
+                 matches_reference=digest == expected, **labels, **metrics)
+    return matched
 
 
 def timed_stage(name, times, function):
