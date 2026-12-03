@@ -18,9 +18,9 @@ To add another version later, run `bash Run.command install` and select the weig
 
 ## Inside the workbench
 
-![Complete Mac workbench with the frog input and generated SVG side by side, the job queue and both performance dashboards](docs/images/frog-mug-q8-workbench.jpg)
+![Complete Mac workbench showing a retro camera next to its generated SVG, with the queue and live performance charts below](docs/images/retro-camera-workbench.jpg)
 
-Q8 drew the frog in 20.2 seconds on a 16 GB Apple M5, averaging 126.5 decode tok/s across 1,881 output tokens.
+Q8 drew this camera in 7,467 tokens. It kept the orange body and teal strap and simplified the lens reflections and woven texture. This screenshot shows a repeat run with the image encoding cached. The benchmark below includes image encoding in the time to first token. Choose **Retro camera** in the workbench’s **Example** menu to inspect the saved BF16 drawing or generate your own.
 
 The hamster replay at the top is a saved BF16 run on a 16 GB Apple M5. Greedy decoding missed the hamster’s pink cheeks. Setting **Temperature** to **0.25** kept both cheeks, the leaf bow and the strawberry seeds. That run produced 3,431 tokens at 78.04 tok/s and took 66.8 seconds including image processing. [Workbench screenshot](docs/images/strawberry-hamster-workbench.jpg) · [Original PNG](examples/strawberry-hamster.png) · [Generated SVG](examples/strawberry-hamster.svg) · [Pixel difference ×4](docs/images/strawberry-hamster-difference.png).
 
@@ -30,38 +30,42 @@ While a new image is generating, switch between **Preview** and **Source** to se
 
 ## Model and performance
 
-I ran each image three times per weight version on a 16 GB Apple M5 using greedy decoding. The model was loaded before timing. The table shows medians, with the slowest–fastest decode rate below each median. Decode speed covers the interval between the first and last tokens. Total time includes image encoding and prompt prefill. Click a thumbnail to open the original PNG or the full SVG.
+On a 16 GB Apple M5, I used the same input PNG and greedy settings across the three weights, with the model loaded before each timed conversion. Click an image to open the original PNG or the full SVG.
 
-| Input PNG | Generated SVG | Weights | Output tokens | Decode (tok/s) | First token | Total time |
-| :---: | :---: | --- | ---: | ---: | ---: | ---: |
-| [<img src="docs/images/benchmark/validation-accuracy-input.png" width="132" alt="Accuracy chart input PNG">](examples/validation-accuracy.png)<br>Accuracy chart | [<img src="docs/images/benchmark/validation-accuracy-output.png" width="132" alt="Accuracy chart generated with BF16">](examples/validation-accuracy.svg) | BF16 | 983 | **89.1**<br><sub>64.8–91.9</sub> | 8.9 s | 19.6 s |
-| [<img src="docs/images/benchmark/validation-accuracy-input.png" width="132" alt="Accuracy chart input PNG">](examples/validation-accuracy.png)<br>Accuracy chart | [<img src="docs/images/benchmark/validation-accuracy-q8-output.png" width="132" alt="Accuracy chart generated with Q8">](examples/variants/validation-accuracy-q8.svg) | Q8 | 916 | **141.0**<br><sub>113.9–151.6</sub> | 3.3 s | 9.8 s |
-| [<img src="docs/images/benchmark/validation-accuracy-input.png" width="132" alt="Accuracy chart input PNG">](examples/validation-accuracy.png)<br>Accuracy chart | [<img src="docs/images/benchmark/validation-accuracy-q4-output.png" width="132" alt="Accuracy chart generated with Q4">](examples/variants/validation-accuracy-q4.svg) | Q4 mixed | 871 | **147.0**<br><sub>140.0–151.6</sub> | 2.8 s | 8.7 s |
-| [<img src="docs/images/benchmark/frog-mug-input.png" width="132" alt="Frog in a mug input PNG">](examples/frog-mug.png)<br>Frog in a mug | [<img src="docs/images/benchmark/frog-mug-output.png" width="132" alt="Frog in a mug generated with BF16">](examples/frog-mug.svg) | BF16 | 1,446 | **70.8**<br><sub>49.5–93.1</sub> | 17.9 s | 36.9 s |
-| [<img src="docs/images/benchmark/frog-mug-input.png" width="132" alt="Frog in a mug input PNG">](examples/frog-mug.png)<br>Frog in a mug | [<img src="docs/images/benchmark/frog-mug-q8-output.png" width="132" alt="Frog in a mug generated with Q8">](examples/variants/frog-mug-q8.svg) | Q8 | 1,881 | **116.0**<br><sub>102.8–143.5</sub> | 2.8 s | 19.3 s |
-| [<img src="docs/images/benchmark/frog-mug-input.png" width="132" alt="Frog in a mug input PNG">](examples/frog-mug.png)<br>Frog in a mug | [<img src="docs/images/benchmark/frog-mug-q4-output.png" width="132" alt="Frog in a mug generated with Q4">](examples/variants/frog-mug-q4.svg) | Q4 mixed | 1,353 | **139.2**<br><sub>127.7–140.4</sub> | 2.1 s | 11.7 s |
+| Input | BF16 | Q8 | Mixed Q4 |
+| :---: | :---: | :---: | :---: |
+| [<img src="docs/images/benchmark/retro-camera-input.png" width="176" alt="Retro camera input">](examples/retro-camera.png)<br>**Retro camera** | [<img src="docs/images/benchmark/retro-camera-output.png" width="176" alt="Retro camera drawn with BF16">](examples/retro-camera.svg)<br>**65.29 tok/s** · 7,977 tokens<br><sub>TTFT 6.02 s · TPOT 15.32 ms</sub> | [<img src="docs/images/benchmark/retro-camera-q8-output.png" width="176" alt="Retro camera drawn with Q8">](examples/variants/retro-camera-q8.svg)<br>**97.07 tok/s** · 7,467 tokens<br><sub>TTFT 2.49 s · TPOT 10.30 ms</sub> | [<img src="docs/images/benchmark/retro-camera-q4-output.png" width="176" alt="Retro camera drawn with Q4">](examples/variants/retro-camera-q4.svg)<br>**83.75 tok/s** · 19,613 tokens<br><sub>TTFT 2.92 s · TPOT 11.94 ms</sub> |
+| [<img src="docs/images/benchmark/lighthouse-input.png" width="176" alt="Lighthouse input">](examples/lighthouse.png)<br>**Lighthouse** | [<img src="docs/images/benchmark/lighthouse-output.png" width="176" alt="Lighthouse drawn with BF16">](examples/lighthouse.svg)<br>**77.40 tok/s** · 5,106 tokens<br><sub>TTFT 29.35 s · TPOT 12.92 ms</sub> | [<img src="docs/images/benchmark/lighthouse-q8-output.png" width="176" alt="Lighthouse drawn with Q8">](examples/variants/lighthouse-q8.svg)<br>**102.27 tok/s** · 4,423 tokens<br><sub>TTFT 5.66 s · TPOT 9.78 ms</sub> | [<img src="docs/images/benchmark/lighthouse-q4-output.png" width="176" alt="Lighthouse drawn with Q4">](examples/variants/lighthouse-q4.svg)<br>**70.03 tok/s** · 19,542 tokens<br><sub>TTFT 1.99 s · TPOT 14.28 ms</sub> |
+| [<img src="docs/images/benchmark/toy-rocket-input.png" width="176" alt="Toy rocket input">](examples/toy-rocket.png)<br>**Toy rocket** | [<img src="docs/images/benchmark/toy-rocket-output.png" width="176" alt="Toy rocket drawn with BF16">](examples/toy-rocket.svg)<br>**110.53 tok/s** · 1,976 tokens<br><sub>TTFT 8.78 s · TPOT 9.05 ms</sub> | [<img src="docs/images/benchmark/toy-rocket-q8-output.png" width="176" alt="Toy rocket drawn with Q8">](examples/variants/toy-rocket-q8.svg)<br>**110.21 tok/s** · 2,006 tokens<br><sub>TTFT 5.40 s · TPOT 9.07 ms</sub> | [<img src="docs/images/benchmark/toy-rocket-q4-output.png" width="176" alt="Toy rocket drawn with Q4">](examples/variants/toy-rocket-q4.svg)<br>**155.45 tok/s** · 2,069 tokens<br><sub>TTFT 2.29 s · TPOT 6.43 ms</sub> |
+| [<img src="docs/images/benchmark/scarf-penguin-input.png" width="176" alt="Scarf penguin input">](examples/scarf-penguin.png)<br>**Scarf penguin** | [<img src="docs/images/benchmark/scarf-penguin-output.png" width="176" alt="Scarf penguin drawn with BF16">](examples/scarf-penguin.svg)<br>**107.26 tok/s** · 2,854 tokens<br><sub>TTFT 2.87 s · TPOT 9.32 ms</sub> | [<img src="docs/images/benchmark/scarf-penguin-q8-output.png" width="176" alt="Scarf penguin drawn with Q8">](examples/variants/scarf-penguin-q8.svg)<br>**122.87 tok/s** · 2,724 tokens<br><sub>TTFT 5.25 s · TPOT 8.14 ms</sub> | [<img src="docs/images/benchmark/scarf-penguin-q4-output.png" width="176" alt="Scarf penguin drawn with Q4">](examples/variants/scarf-penguin-q4.svg)<br>**153.25 tok/s** · 2,669 tokens<br><sub>TTFT 1.89 s · TPOT 6.53 ms</sub> |
+| [<img src="docs/images/benchmark/frog-mug-input.png" width="176" alt="Frog in a mug input">](examples/frog-mug.png)<br>**Frog in a mug** | [<img src="docs/images/benchmark/frog-mug-output.png" width="176" alt="Frog in a mug drawn with BF16">](examples/frog-mug.svg)<br>**109.09 tok/s** · 1,446 tokens<br><sub>TTFT 25.04 s · TPOT 9.17 ms</sub> | [<img src="docs/images/benchmark/frog-mug-q8-output.png" width="176" alt="Frog in a mug drawn with Q8">](examples/variants/frog-mug-q8.svg)<br>**115.96 tok/s** · 1,881 tokens<br><sub>TTFT 2.83 s · TPOT 8.62 ms</sub> | [<img src="docs/images/benchmark/frog-mug-q4-output.png" width="176" alt="Frog in a mug drawn with Q4">](examples/variants/frog-mug-q4.svg)<br>**139.17 tok/s** · 1,353 tokens<br><sub>TTFT 2.06 s · TPOT 7.19 ms</sub> |
+| [<img src="docs/images/benchmark/validation-accuracy-input.png" width="176" alt="Validation accuracy input">](examples/validation-accuracy.png)<br>**Validation accuracy** | [<img src="docs/images/benchmark/validation-accuracy-output.png" width="176" alt="Validation accuracy drawn with BF16">](examples/validation-accuracy.svg)<br>**104.27 tok/s** · 983 tokens<br><sub>TTFT 18.91 s · TPOT 9.59 ms</sub> | [<img src="docs/images/benchmark/validation-accuracy-q8-output.png" width="176" alt="Validation accuracy drawn with Q8">](examples/variants/validation-accuracy-q8.svg)<br>**140.99 tok/s** · 916 tokens<br><sub>TTFT 3.33 s · TPOT 7.09 ms</sub> | [<img src="docs/images/benchmark/validation-accuracy-q4-output.png" width="176" alt="Validation accuracy drawn with Q4">](examples/variants/validation-accuracy-q4.svg)<br>**147.00 tok/s** · 871 tokens<br><sub>TTFT 2.80 s · TPOT 6.80 ms</sub> |
 
-An earlier BF16 run on the same frog reached **109.09 decode tok/s**. It produced the same 1,446 tokens and a byte-identical SVG. In the three-run comparison above, the frog measured 49.5, 93.1 and 70.8 tok/s in run order. The timing records do not establish what caused the variation.
+Decode speed is measured from the first to the last output token. TTFT is time to first token, including image encoding and prompt prefill. TPOT is the mean time per subsequent output token in milliseconds (1,000 ÷ decode tok/s).
 
-On these inputs Q8 decoded 1.58× as fast as BF16 for the chart and 1.64× for the frog. The fastest complete Q8 run reached 151.6 tok/s. On the frog, mixed Q4 produced 1,353 tokens and finished in 11.7 s, compared with 1,881 tokens and 19.3 s for Q8. All three kept the mug handle and the frog’s expression. On the chart, all three changed the orange square markers to circles, and Q8 moved the title to the left.
+The BF16 baselines for the lighthouse, rocket, penguin, frog and chart come from the original single runs. The rocket, penguin, frog and chart reached **104–111 tok/s**. Q8 and mixed Q4 show medians of three runs for the frog and chart. Each remaining cell reports one run.
+
+<details>
+<summary>Repeated measurements and output differences</summary>
+
+The camera runs in this benchmark used a fresh image encoding for each weight. Q8 decoded at 97.07 tok/s and BF16 at 65.29 tok/s (1.49×).
+
+In a later three-run test, BF16 drew the same frog at 49.5, 93.1 and 70.8 tok/s. All three runs produced the same 1,446 tokens and a byte-identical SVG to the 109.09 tok/s baseline. New BF16 single runs produced the same SVGs at 71.92 tok/s on the toy rocket and 77.22 tok/s on the scarf penguin. The BF16 median for the chart was 89.1 tok/s across three later runs. Q8 ranged from 102.8 to 143.5 tok/s and mixed Q4 from 127.7 to 140.4 tok/s on the frog.
+
+The mixed Q4 camera drew repeated lens outlines extending below the body, producing 19,613 tokens. On the penguin, mixed Q4 left the lower left wingtip unfilled. On the chart, all three changed the orange square markers to circles. Q8 also moved the title to the left.
+
+</details>
 
 The model has 3.34B parameters, about 0.5B active per decoding step. The [original BF16 checkpoint](https://huggingface.co/baidu/Unlimited-SVG/tree/b639846504cd82058351bd2db65da17c4a848b6c) and the [8-bit MLX checkpoint](https://huggingface.co/anionex/Unlimited-SVG-MLX-Q8/tree/2825b70df2c378b2cf2339568e9ed8731ccfa820) share the same source weights. The [mixed Q4 checkpoint](https://huggingface.co/Xylolabs/Unlimited-SVG-MLX-4bit/tree/020c7dc41b7843b4e2b2a7c9ad3ac73e8aca1882) uses 4-bit routed experts, 8-bit attention, shared experts, token embedding and output head, and BF16 vision weights. In the default greedy path, the MLX engine uses a candidate shortlist for the output projection. Set `SVG_SCREENED_HEAD=0` when starting the service to use the full vocabulary projection. [BF16 hashes](bf16.sha256) · [Q8 hashes](q8.sha256) · [Q4 hashes](q4.sha256) · [Pinned dependencies](uv.lock).
 
+Both BF16 and Q8 use a 4-bit index to shortlist vocabulary candidates, rescore those candidates with their respective output weights, and emit one token per decoding step. The 6.68 GB and 3.57 GB downloads include the whole model. A decoding step reads only the active experts and also spends time on attention, KV-cache access and kernel launches. Halving the download size therefore does not predict a twofold gain in decode speed.
+
 On two earlier BF16 comparisons, enabling the shortlist raised decode speed from 78.04 to 101.58 tok/s on a 521-token badge and from 74.95 to 105.19 tok/s on a 154-token icon. Both settings produced byte-identical SVGs for each of those inputs.
-
-### Earlier BF16 single runs
-
-| Input PNG | Generated SVG | Example | Output tokens | Decode speed |
-| :---: | :---: | --- | ---: | ---: |
-| [<img src="docs/images/benchmark/scarf-penguin-input.png" width="132" alt="Scarf penguin PNG">](examples/scarf-penguin.png) | [<img src="docs/images/benchmark/scarf-penguin-output.png" width="132" alt="Scarf penguin SVG">](examples/scarf-penguin.svg) | Scarf penguin | 2,854 | 107.26 tok/s |
-| [<img src="docs/images/benchmark/frog-mug-input.png" width="132" alt="Frog in a mug PNG">](examples/frog-mug.png) | [<img src="docs/images/benchmark/frog-mug-output.png" width="132" alt="Frog in a mug SVG">](examples/frog-mug.svg) | Frog in a mug | 1,446 | 109.09 tok/s |
-| [<img src="docs/images/benchmark/toy-rocket-input.png" width="132" alt="Toy rocket PNG">](examples/toy-rocket.png) | [<img src="docs/images/benchmark/toy-rocket-output.png" width="132" alt="Toy rocket SVG">](examples/toy-rocket.svg) | Toy rocket | 1,976 | 110.53 tok/s |
-| [<img src="docs/images/benchmark/tangerine-cat-input.png" width="132" alt="Tangerine cat PNG">](assets/tangerine-cat.png) | [<img src="docs/images/benchmark/tangerine-cat-output.png" width="132" alt="Tangerine cat SVG">](assets/tangerine-cat.svg) | Tangerine cat | 1,573 | 67.0 tok/s |
 
 <details>
 <summary>Earlier BF16 runs on three stickers</summary>
 
-Each link opens the SVG produced by that run.
+Each link opens the SVG produced by that run. The earlier tangerine cat took 1,573 tokens at 67.0 tok/s. [Input PNG](assets/tangerine-cat.png) · [BF16 SVG](assets/tangerine-cat.svg).
 
 | Input | Greedy with repetition penalty 1.05 | Sampling at temperature 0.7 and top-p 0.9 |
 | --- | ---: | ---: |
