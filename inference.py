@@ -1,4 +1,4 @@
-"""Single-image BF16 generation with upstream MLX decoding and measured token events.
+"""Single-image generation with upstream MLX decoding and measured token events.
 
 The custom sampling loop adapts the MIT-licensed unlimited-svg-mlx single-image
 decoder. Its copyright and permission notice is in licenses/unlimited-svg-mlx.txt.
@@ -81,9 +81,8 @@ class ProfiledSVG(UnlimitedSVG):
         return embeddings
 
 
-def load_model(checkpoint):
-    # Both modes keep the original BF16 checkpoint. Screening only affects greedy decoding.
-    model = ProfiledSVG(precision="bf16", model_dir=checkpoint,
+def load_model(checkpoint, precision="bf16"):
+    model = ProfiledSVG(precision=precision, model_dir=checkpoint,
                         screened_head=os.environ.get("SVG_SCREENED_HEAD", "1") == "1")
     for block in model.model.sam_model.blocks:
         if isinstance(block.attn, GlobalAttention):

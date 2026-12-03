@@ -21,6 +21,10 @@ let generating = null;
 let revision = 0;
 let exampleRequest = 0;
 let online = null;
+const weightPicker = byId("weightVersion");
+let modelState = null;
+let switchingTo = "";
+let healthRequest = 0;
 let rawText = "";
 let svgText = "";
 let svgURL = "";
@@ -77,7 +81,9 @@ function generationStats() {
   return (completedTokens ? completedTokens.toLocaleString() + " tokens · " : "") + elapsed + " s elapsed";
 }
 function controls() {
-  byId("generate").disabled = !preparedPNG || Boolean(generating) || online !== true;
+  const changingWeights = Boolean(switchingTo) || modelState?.state === "switching";
+  weightPicker.disabled = !modelState || changingWeights || Boolean(generating);
+  byId("generate").disabled = !preparedPNG || Boolean(generating) || online !== true || changingWeights;
   byId("generate").querySelector("span").textContent = generating ? stageLabel : "Generate SVG";
   byId("cancel").hidden = !generating;
   byId("upload").disabled = Boolean(generating);
@@ -228,7 +234,7 @@ async function prepare(savedExample) {
     dimensions = width + " × " + height;
     if (savedExample) {
       rawText = savedExample.svg; installSVG(rawText);
-      outputInfo = "Saved M5 run · " + savedExample.run;
+      outputInfo = "Saved M5 run · BF16 · " + savedExample.run;
     } else { notice("Model input ready.", "ok"); }
   } catch (err) {
     if (ticket === revision && !controller.signal.aborted) notice(err.message, "error");
@@ -267,7 +273,7 @@ async function useExample() {
   }
 }
 async function generate() {
-  if (!preparedPNG || generating || online !== true) return;
+  if (!preparedPNG || generating || switchingTo || online !== true || !modelState?.active) return;
   updateDecoding();
   if (!decodingForm.checkValidity()) {
     cancelDecodingClose();
@@ -282,7 +288,9 @@ async function generate() {
   streamPreview = new StreamingSVG();
   notice("Submitting to the local GPU…", "busy");
   scheduleQueueRefresh();
+  const precision = modelState.active;
   const data = new FormData(decodingForm);
+  data.append("precision", precision);
   data.append("image", preparedPNG, file.name);
   data.append("filename", file.name);
   data.append("resolution", resolution);
@@ -331,7 +339,7 @@ async function generate() {
         const stats = item.usage;
         const rate = Number.isFinite(stats?.decode_tps) ? " · " + stats.decode_tps.toFixed(1) + " tok/s decode" : "";
         const duration = Number.isFinite(stats?.seconds) ? " · " + stats.seconds.toFixed(1) + " s" : "";
-        outputInfo = "Generated · " + completedTokens.toLocaleString("en-US") + " tokens" + rate + duration + repairNote;
+        outputInfo = "Generated · " + precision.toUpperCase() + " · " + completedTokens.toLocaleString("en-US") + " tokens" + rate + duration + repairNote;
         notice("SVG ready to preview, copy or download.", "ok");
       }
     }
@@ -367,18 +375,70 @@ async function copySource() {
     copyTimer = setTimeout(() => { label.textContent = "Copy source"; }, 1600);
   } catch { resultView = "code"; showResult(); notice("Select and copy the text in Source."); }
 }
-async function health() {
-  try {
-    const resp = await fetch("/api/status", {cache: "no-store"});
-    if (!resp.ok) throw new Error();
-    const state = await resp.json();
-    online = state.online === true;
-    byId("health").title = [state.device, state.precision?.toUpperCase(), state.busy ? "GPU busy" : "Ready for conversion"].filter(Boolean).join(" · ");
-  } catch { online = false; }
-  byId("health").className = "service-state " + (online ? "online" : "offline");
-  byId("health").querySelector("span").textContent = online ? "Model online" : "Model offline";
+function showModelState() {
+  const target = switchingTo || (modelState?.state === "switching" ? modelState.target : "");
+  const label = target ? "Loading " + target.toUpperCase() + "…" : online ? "Model online" : "Model offline";
+  const badge = byId("health");
+  badge.className = "service-state " + (online && !target ? "online" : "offline");
+  badge.querySelector("span").textContent = label;
+  badge.title = modelState?.error || [modelState?.device, modelState?.active?.toUpperCase(),
+    modelState?.busy ? "GPU busy" : label].filter(Boolean).join(" · ");
+  weightPicker.value = target || modelState?.active || "";
   controls();
 }
+
+async function health() {
+  const request = ++healthRequest;
+  try {
+    const response = await fetch("/api/models", {cache: "no-store"});
+    if (!response.ok) throw new Error();
+    const state = await response.json();
+    if (request !== healthRequest) return;
+    modelState = state;
+    online = state.state === "ready";
+    const options = [new Option("Select weights", "")];
+    options[0].disabled = true;
+    for (const model of state.models) {
+      const label = model.installed ? model.label : model.label + " · not installed";
+      const option = new Option(label, model.id);
+      option.disabled = !model.installed;
+      if (!model.installed) option.title = "Install with bash Run.command install " + model.id;
+      options.push(option);
+    }
+    const signature = options.map(o => [o.value, o.text, o.disabled].join("|")).join("\n");
+    if (weightPicker.dataset.signature !== signature) {
+      weightPicker.replaceChildren(...options);
+      weightPicker.dataset.signature = signature;
+    }
+  } catch {
+    if (request !== healthRequest) return;
+    modelState = null;
+    online = false;
+  }
+  showModelState();
+}
+
+weightPicker.onchange = async () => {
+  const target = weightPicker.value;
+  if (!target || switchingTo || (modelState?.state === "ready" && target === modelState.active)) return;
+  switchingTo = target;
+  showModelState();
+  try {
+    const response = await fetch("/api/models/" + encodeURIComponent(target), {
+      method: "POST", headers: {"X-Unlimited-SVG": "1"}
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.detail || "Could not switch weights.");
+    }
+    notice("");
+  } catch (error) {
+    notice(error.message, "error");
+  } finally {
+    switchingTo = "";
+    await health();
+  }
+};
 byId("upload").onclick = () => filePicker.click();
 filePicker.onchange = () => { const next = filePicker.files[0]; filePicker.value = ""; chooseFile(next); };
 byId("example").onchange = useExample;

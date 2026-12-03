@@ -1,7 +1,6 @@
 """Local image-to-SVG workbench with one resident Metal model and a FIFO queue."""
 import asyncio
 from collections import deque
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 import fcntl
@@ -16,49 +15,46 @@ import time
 from urllib.parse import unquote
 from uuid import uuid4
 from typing import Annotated
-from xml.etree.ElementTree import ParseError
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-import mlx.core as mx
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from unlimited_svg_mlx.model import prepare_image
 import uvicorn
 
-from inference import GenerationStopped, load_model, run_generation
+from checkpoint import VARIANTS, is_installed, verify_existing
+from model_service import CACHE, MAX_BYTES, JobError, ModelService, open_bitmap
 from telemetry import SystemSampler
 
 ROOT = Path(__file__).resolve().parent
-MAX_BYTES = 32 * 1024 * 1024
 RESOLUTION = 2048
 log = logging.getLogger("uvicorn.error")
 
 
-def input_image(data):
-    image = Image.open(BytesIO(data))
-    if image.width * image.height > 40_000_000:
-        image.close()
-        raise HTTPException(413, "Image exceeds 40 megapixels.")
-    return image
-
-
 def prepare(data):
     try:
-        with input_image(data) as image:
-            width, height = image.size
-            if image.getexif().get(274) in (5, 6, 7, 8):
-                width, height = height, width
-            square = prepare_image(image)
+        with open_bitmap(data) as image:
+            # Match the pinned encoder's EXIF correction, white alpha and gray padding.
+            rgb = ImageOps.exif_transpose(image)
+            if rgb.mode != "RGB":
+                rgba = rgb.convert("RGBA")
+                rgb = Image.new("RGB", rgba.size, "white")
+                rgb.paste(rgba, mask=rgba.getchannel("A"))
+            width, height = rgb.size
+            scale = RESOLUTION / max(width, height)
+            w, h = max(1, round(width * scale)), max(1, round(height * scale))
+            left, top = round((RESOLUTION - w) / 2), round((RESOLUTION - h) / 2)
+            fitted = rgb.resize((w, h), Image.Resampling.BICUBIC) if (w, h) != rgb.size else rgb
+            square = Image.new("RGB", (RESOLUTION, RESOLUTION), (127, 127, 127))
+            square.paste(fitted, (left, top))
             buffer = BytesIO()
             square.save(buffer, format="PNG", compress_level=2)
+    except JobError as exc:
+        raise HTTPException(exc.status, str(exc)) from exc
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError, ValueError) as exc:
         raise HTTPException(422, "Could not read the image.") from exc
-    # Match the dimensions and rounding used by the pinned upstream prepare_image.
-    scale = RESOLUTION / max(width, height)
-    w, h = max(1, round(width * scale)), max(1, round(height * scale))
-    box = [round((RESOLUTION - w) / 2), round((RESOLUTION - h) / 2), w, h]
+    box = [left, top, w, h]
     return Response(buffer.getvalue(), media_type="image/png", headers={
         "X-Source-Width": str(width), "X-Source-Height": str(height),
         "X-Content-Box": " ".join(map(str, box)), "Cache-Control": "no-store",
@@ -85,14 +81,24 @@ class Job:
 class ModelQueue:
     """Queue ownership and position updates live on the HTTP event loop."""
 
-    def __init__(self, executor, model):
-        self.executor = executor
+    def __init__(self, model):
+        self.switch_task = None
+        self.target = None
+        self.error = None
+        self.stopping = False
         self.model = model
+        self.loaded_path = None
         self.waiting = deque()
         self.active = None
         self.worker = None
 
-    def submit(self, data, options, filename=None):
+    def submit(self, data, options, filename=None, precision=None):
+        if self.switch_task is not None or self.stopping:
+            raise HTTPException(409, "The model is changing. Wait for it to be ready.")
+        if not self.model.ready:
+            raise HTTPException(503, "The model is offline. Select an installed weight version.")
+        if precision is not None and precision != self.model.precision:
+            raise HTTPException(409, "The active weight version changed. Retry with the selected version.")
         name = (filename or "").replace("\\", "/").rsplit("/", 1)[-1]
         name = "".join(char for char in name if char.isprintable()).strip()[:200]
         job = Job(data, options, name if name not in ("", ".", "..") else "Input image")
@@ -110,7 +116,7 @@ class ModelQueue:
                 job.events.put_nowait({"stage": "queued", "position": position})
 
     def start_next(self):
-        if self.waiting:
+        if self.waiting and not self.stopping:
             self.active = self.waiting.popleft()
             self.active.started = time.monotonic()
             self.active.position = 0
@@ -139,6 +145,7 @@ class ModelQueue:
             job.cancel.set()
             job.events.put_nowait({"finish": "cancelled", "cancelled": True, "completion_tokens": job.tokens})
         if job is self.active:
+            self.model.cancel(job.id)
             return "cancelling"
         self.waiting.remove(job)
         job.data = b""
@@ -146,8 +153,6 @@ class ModelQueue:
         return "cancelled"
 
     async def run(self, job):
-        loop = asyncio.get_running_loop()
-
         def record(item):
             if job.cancel.is_set():
                 return
@@ -159,17 +164,11 @@ class ModelQueue:
                     job.phase = "decoding"
             job.events.put_nowait(item)
 
-        def convert():
-            def emit(item):
-                loop.call_soon_threadsafe(record, item)
-            if job.cancel.is_set():
-                raise GenerationStopped()
-            with input_image(job.data) as image:
-                job.data = b""
-                return run_generation(self.model, image, cancel=job.cancel, emit=emit, **job.options)
-
         try:
-            job.svg, usage = await loop.run_in_executor(self.executor, convert)
+            if job.cancel.is_set():
+                return
+            data, job.data = job.data, b""
+            job.svg, usage = await self.model.generate(job.id, data, job.options, record)
             if job.cancel.is_set():
                 return
             finish = {"finish": "stop", "usage": usage}
@@ -178,22 +177,85 @@ class ModelQueue:
             job.events.put_nowait(finish)
             log.info("Generated %d tokens in %.2fs (decode %.1f tok/s)", usage["completion_tokens"],
                      usage["seconds"], usage["decode_tps"])
-        except GenerationStopped:
+        except JobError as exc:
             if not job.cancel.is_set():
-                self.cancel(job)
-        except HTTPException as exc:
-            job.error_status = exc.status_code
-            job.events.put_nowait({"error": exc.detail})
-        except (UnidentifiedImageError, OSError, ValueError, ParseError, Image.DecompressionBombError) as exc:
-            job.events.put_nowait({"error": str(exc)})
+                job.error_status = exc.status
+                job.events.put_nowait({"error": str(exc)})
         except Exception:
-            log.exception("Model generation failed")
-            job.error_status = 500
-            job.events.put_nowait({"error": "Local inference failed. See the server log."})
+            if not job.cancel.is_set():
+                log.exception("Model generation failed")
+                job.error_status = 503
+                job.events.put_nowait({"error": "Model worker unavailable. Select the weights again to restart."})
         finally:
             # A cancelled request retains the GPU slot until decoding actually exits.
             self.active = self.worker = None
             self.start_next()
+
+    def model_status(self):
+        ready = self.model.ready
+        return {
+            "active": self.model.precision if ready else None,
+            "state": "switching" if self.switch_task is not None else "ready" if ready else "offline",
+            "target": self.target,
+            "device": self.model.device if ready else None,
+            "busy": bool(self.active or self.waiting),
+            "worker_pid": self.model.process.pid if ready else None,
+            "error": self.error,
+            "models": [{"id": key, "label": entry.label, "installed": is_installed(key)}
+                       for key, entry in VARIANTS.items()],
+        }
+
+    def begin_switch(self, precision, startup_path=None):
+        if precision not in VARIANTS:
+            raise HTTPException(404, "Unknown weight version.")
+        if self.switch_task is not None or self.stopping:
+            raise HTTPException(409, "A model change is already in progress.")
+        if self.model.ready and self.model.precision == precision:
+            return None
+        if self.active or self.waiting:
+            raise HTTPException(409, "Finish or cancel queued and active jobs before switching weights.")
+        if startup_path is None and not is_installed(precision):
+            raise HTTPException(409, f"Install {VARIANTS[precision].label} before switching to it.")
+        self.target = precision
+        self.error = None
+        self.switch_task = asyncio.create_task(self.replace_model(precision, startup_path))
+        return self.switch_task
+
+    async def replace_model(self, precision, startup_path):
+        previous = self.model.precision if self.model.ready else None
+        previous_path = self.loaded_path
+        try:
+            path = startup_path or await asyncio.to_thread(verify_existing, precision)
+            await self.model.close()
+            await self.model.start(precision, path)
+            self.loaded_path = path
+        except Exception as exc:
+            self.error = str(exc)
+            log.exception("Could not switch to %s", precision)
+            # A failed download/verification leaves the previous process intact.
+            if previous and not self.model.ready and not self.stopping:
+                try:
+                    await self.model.start(previous, previous_path)
+                except Exception as rollback:
+                    self.error += f" Previous model could not restart: {rollback}"
+                    log.exception("Could not restore %s", previous)
+        finally:
+            self.target = self.switch_task = None
+        return self.model_status()
+
+    async def close(self):
+        self.stopping = True
+        for job in list(self.waiting):
+            self.cancel(job)
+        running = self.worker
+        if self.active:
+            self.cancel(self.active)
+        if self.switch_task:
+            self.switch_task.cancel()
+            await asyncio.gather(self.switch_task, return_exceptions=True)
+        await self.model.close()
+        if running:
+            await running
 
     async def records(self, request, job):
         loop = asyncio.get_running_loop()
@@ -270,35 +332,36 @@ class TelemetryHistory:
 
 @asynccontextmanager
 async def lifespan(app):
-    cache = Path.home() / "Library/Caches/unlimited-svg-mac"
-    cache.mkdir(parents=True, exist_ok=True)
-    with (cache / "service.lock").open("a") as lock:
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with (CACHE / "service.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             raise RuntimeError("A model service is already running. Use its page or wait for it to exit.") from exc
-        with ThreadPoolExecutor(1, thread_name_prefix="metal") as executor:
-            model = await asyncio.get_running_loop().run_in_executor(executor, load_model, sys.argv[1])
-            queue = ModelQueue(executor, model)
-            app.state.queue = queue
-            history = app.state.telemetry = TelemetryHistory(queue)
-            sampler = SystemSampler()
-            sampling = asyncio.create_task(history.collect(sampler))
-            log.info("Unlimited-SVG BF16 ready")
-            try:
-                yield
-            finally:
-                history.stop.set()
-                await sampling
-                sampler.close()
-                for job in list(queue.waiting):
-                    queue.cancel(job)
-                if queue.active:
-                    queue.cancel(queue.active)
-                    await queue.worker
+        lock.seek(0)
+        lock.truncate()
+        lock.write(f"port={int(os.environ.get('SVG_PORT', '7861'))}\n")
+        lock.flush()
+        queue = ModelQueue(ModelService())
+        app.state.queue = queue
+        history = app.state.telemetry = TelemetryHistory(queue)
+        sampler = SystemSampler()
+        sampling = asyncio.create_task(history.collect(sampler))
+        try:
+            initial = app.state.initial_precision
+            if app.state.initial_path or is_installed(initial):
+                queue.begin_switch(initial, app.state.initial_path)
+            yield
+        finally:
+            await queue.close()
+            history.stop.set()
+            await sampling
+            sampler.close()
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.state.initial_precision = os.environ.get("SVG_PRECISION", "bf16")
+app.state.initial_path = None
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 app.mount("/assets", StaticFiles(directory=ROOT / "assets", check_dir=False), name="assets")
 app.mount("/examples", StaticFiles(directory=ROOT / "examples"), name="examples")
@@ -313,13 +376,36 @@ async def index():
 @app.get("/api/status")
 async def health():
     queue = app.state.queue
-    return {"model": "baidu/Unlimited-SVG", "precision": "bf16", "device": mx.device_info()["device_name"],
-            "online": True, "busy": queue.active is not None, "queued": len(queue.waiting)}
+    model = queue.model
+    return {"model": "baidu/Unlimited-SVG", "precision": model.precision if model.ready else None,
+            "device": model.device, "online": model.ready and queue.switch_task is None,
+            "busy": queue.active is not None, "queued": len(queue.waiting),
+            "state": "switching" if queue.switch_task else "ready" if model.ready else "offline",
+            "worker_pid": model.process.pid if model.ready else None}
 
 
 def local_request(request: Request):
     if request.headers.get("x-unlimited-svg") != "1":
         raise HTTPException(403, "Submit this request from the local workbench.")
+
+
+@app.get("/api/models")
+async def list_models(response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return app.state.queue.model_status()
+
+
+@app.post("/api/models/{precision}", dependencies=[Depends(local_request)])
+async def switch_model(precision: str):
+    queue = app.state.queue
+    task = queue.begin_switch(precision)
+    if task is not None:
+        # Changing tabs or closing a CLI client must not interrupt replacement halfway.
+        result = await asyncio.shield(task)
+        if result["error"]:
+            raise HTTPException(503, result["error"])
+        return result
+    return queue.model_status()
 
 
 @app.get("/api/telemetry")
@@ -382,6 +468,7 @@ class JobStream(StreamingResponse):
 @app.post("/api/generate", dependencies=[Depends(local_request)])
 async def stream(request: Request, payload: Annotated[tuple[bytes, str | None], Depends(upload)],
                  filename: Annotated[str | None, Form()] = None,
+                 precision: Annotated[str | None, Form()] = None,
                  temperature: Annotated[float, Form(ge=0, le=2)] = 0,
                  top_p: Annotated[float, Form(gt=0, le=1)] = 1,
                  top_k: Annotated[int, Form(ge=-1)] = 0,
@@ -389,12 +476,12 @@ async def stream(request: Request, payload: Annotated[tuple[bytes, str | None], 
     queue = app.state.queue
     data, upload_name = payload
     job = queue.submit(data, dict(temperature=temperature, top_p=top_p, top_k=top_k,
-                                  repetition_penalty=repetition_penalty), filename or upload_name)
+                                  repetition_penalty=repetition_penalty), filename or upload_name, precision=precision)
     return JobStream(request, queue, job)
 
 
 @app.post("/generate", dependencies=[Depends(local_request)])
-async def generate(request: Request):
+async def generate(request: Request, precision: str | None = None):
     data = bytearray()
     async for chunk in request.stream():
         if len(data) + len(chunk) > MAX_BYTES:
@@ -402,7 +489,7 @@ async def generate(request: Request):
         data.extend(chunk)
     queue = app.state.queue
     filename = request.query_params.get("filename") or unquote(request.headers.get("x-input-name", ""))
-    job = queue.submit(data, {}, filename)
+    job = queue.submit(data, {}, filename, precision=precision)
     async for item in queue.records(request, job):
         if item.get("cancelled"):
             raise HTTPException(410, "Generation cancelled.")
@@ -424,5 +511,14 @@ async def generate(request: Request):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        requested = sys.argv[1]
+        if requested in VARIANTS:
+            app.state.initial_precision = requested
+        elif Path(requested).is_dir():
+            # Compatibility with launchers that pass the verified BF16 directory.
+            app.state.initial_precision, app.state.initial_path = "bf16", Path(requested)
+        else:
+            raise SystemExit(f"Unknown weight version or checkpoint: {requested}")
     uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("SVG_PORT", "7861")),
                 timeout_graceful_shutdown=5)
