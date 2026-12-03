@@ -58,7 +58,7 @@ def paired_experts(model):
 
 
 def compare(candidate, pairs):
-    from inference import load_model
+    from backend.inference import load_model
 
     image = ROOT / "examples/toy-rocket.png"
     expected = sha256((ROOT / "examples/variants/toy-rocket-q8.svg").read_bytes()).hexdigest()

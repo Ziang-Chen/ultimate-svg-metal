@@ -23,11 +23,12 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 import uvicorn
 
-from checkpoint import VARIANTS, is_installed, verify_existing
-from model_service import CACHE, MAX_BYTES, JobError, ModelService, WorkerUnavailable, open_bitmap
-from telemetry import SystemSampler
+from backend.checkpoint import VARIANTS, is_installed, verify_existing
+from backend.model_service import CACHE, MAX_BYTES, JobError, ModelService, WorkerUnavailable, open_bitmap
+from backend.telemetry import SystemSampler
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+FRONTEND = ROOT / "frontend"
 RESOLUTION = 2048
 log = logging.getLogger("uvicorn.error")
 
@@ -418,13 +419,13 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 app.state.initial_precision = os.environ.get("SVG_PRECISION", "bf16")
 app.state.initial_path = None
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
-app.mount("/assets", StaticFiles(directory=ROOT / "assets", check_dir=False), name="assets")
+app.mount("/assets", StaticFiles(directory=FRONTEND / "assets", check_dir=False), name="assets")
 app.mount("/examples", StaticFiles(directory=ROOT / "examples"), name="examples")
 
 
 @app.get("/")
 async def index():
-    return FileResponse(ROOT / "index.html", headers={"Cache-Control": "no-cache"})
+    return FileResponse(FRONTEND / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/health")
@@ -447,7 +448,7 @@ def local_request(request: Request):
 @app.post("/api/edit", dependencies=[Depends(local_request)])
 async def edit_component(request: Request):
     from xml.etree.ElementTree import ParseError
-    from svg_edit import edit
+    from backend.svg_edit import edit
 
     payload = bytearray()
     async for chunk in request.stream():

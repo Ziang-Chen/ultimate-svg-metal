@@ -10,16 +10,16 @@ from unittest.mock import patch
 
 from fastapi import HTTPException
 
-from model_service import ModelService, model_slot
-from serve import ModelQueue
+from backend.model_service import ModelService, model_slot
+from backend.serve import ModelQueue
 
 
 class WorkerSlotTests(unittest.TestCase):
     def test_benchmark_and_server_share_one_slot(self):
-        with tempfile.TemporaryDirectory() as folder, patch("model_service.CACHE", Path(folder)):
+        with tempfile.TemporaryDirectory() as folder, patch("backend.model_service.CACHE", Path(folder)):
             probe = [
                 sys.executable, "-c",
-                "import model_service, sys\n"
+                "import sys\nfrom backend import model_service\n"
                 "from pathlib import Path\n"
                 "model_service.CACHE = Path(sys.argv[1])\n"
                 "with model_service.model_slot(wait=False): pass",
@@ -60,10 +60,12 @@ class SwitchingTests(unittest.IsolatedAsyncioTestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        (self.root / "command.py").write_text(WORKER)
-        self.enterContext(patch("model_service.ROOT", self.root))
-        self.enterContext(patch("serve.is_installed", return_value=True))
-        self.enterContext(patch("serve.verify_existing", side_effect=lambda precision: self.root / precision))
+        (self.root / "backend").mkdir()
+        (self.root / "backend" / "__init__.py").touch()
+        (self.root / "backend" / "command.py").write_text(WORKER)
+        self.enterContext(patch("backend.model_service.ROOT", self.root))
+        self.enterContext(patch("backend.serve.is_installed", return_value=True))
+        self.enterContext(patch("backend.serve.verify_existing", side_effect=lambda precision: self.root / precision))
         self.queue = ModelQueue(ModelService())
         self.addAsyncCleanup(self.queue.close)
         await self.queue.begin_switch("bf16")
@@ -102,7 +104,7 @@ class SwitchingTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_failed_load_restores_previous_model(self):
         first = self.queue.model.process
-        with patch("serve.verify_existing", return_value=self.root / "broken"):
+        with patch("backend.serve.verify_existing", return_value=self.root / "broken"):
             status = await self.queue.begin_switch("q8")
         self.assertEqual(status["error"], "invalid weights")
         self.assertEqual(status["active"], "bf16")
@@ -186,7 +188,7 @@ class SwitchingTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_missing_target_preserves_running_model(self):
         first = self.queue.model.process
-        with patch("serve.is_installed", return_value=False), self.assertRaises(HTTPException):
+        with patch("backend.serve.is_installed", return_value=False), self.assertRaises(HTTPException):
             self.queue.begin_switch("q8")
         self.assertIs(self.queue.model.process, first)
         self.assertEqual(self.queue.model.precision, "bf16")

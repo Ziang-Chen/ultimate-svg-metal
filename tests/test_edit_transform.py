@@ -1,8 +1,8 @@
 import unittest
 from xml.etree import ElementTree as ET
 
-from svg_edit import edit
-from svg_edit.component_edit import EditSession
+from backend.svg_edit import edit
+from backend.svg_edit.component_edit import EditSession
 
 
 class TransformTests(unittest.TestCase):

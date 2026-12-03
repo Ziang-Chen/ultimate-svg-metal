@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import command
+from backend import command
 
 
 class CommandTests(unittest.TestCase):

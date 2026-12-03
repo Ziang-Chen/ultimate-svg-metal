@@ -1,6 +1,6 @@
 import unittest
 
-from inference import repair_duplicate_attributes
+from backend.inference import repair_duplicate_attributes
 
 
 class DuplicateAttributeRepairTests(unittest.TestCase):

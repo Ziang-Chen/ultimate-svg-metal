@@ -26,7 +26,7 @@ from unlimited_svg_mlx.archive import GenerationArchive, default_archive_dir
 from unlimited_svg_mlx.head import GreedyHead
 from unlimited_svg_mlx.model import GlobalAttention, OfficialMoE, load_canvas, sam
 
-from mixed_q4 import load_mixed_weights
+from backend.mixed_q4 import load_mixed_weights
 
 
 class GenerationStopped(Exception):

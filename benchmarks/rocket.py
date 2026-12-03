@@ -21,8 +21,8 @@ sys.path.insert(0, str(ROOT))
 
 from PIL import Image
 
-from checkpoint import verify_existing
-from model_service import model_slot
+from backend.checkpoint import verify_existing
+from backend.model_service import model_slot
 
 
 def emit(**record):
@@ -31,7 +31,7 @@ def emit(**record):
 
 def complete_runs(model, image_path, expected, runs, **labels):
     import mlx.core as mx
-    from inference import run_generation
+    from backend.inference import run_generation
 
     matched = True
     with TemporaryDirectory() as archive:
@@ -180,7 +180,7 @@ def main():
 
 def benchmark(args):
     import mlx.core as mx
-    from inference import load_model
+    from backend.inference import load_model
 
     model = load_model(verify_existing(args.precision), args.precision)
     if args.profile and model.greedy_head is None:

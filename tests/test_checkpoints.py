@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import checkpoint
+from backend import checkpoint
 
 
 class CheckpointCatalog(unittest.TestCase):

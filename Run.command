@@ -35,4 +35,5 @@ fi
 
 echo "Preparing the pinned Python environment…" >&2
 UV_PROJECT_ENVIRONMENT="$project/.venv" "$uv_bin" sync --locked --project "$project" --python 3.12.16 --system-certs
-exec "$project/.venv/bin/python" "$project/command.py" "$@"
+export PYTHONPATH="$project${PYTHONPATH:+:$PYTHONPATH}"
+exec "$project/.venv/bin/python" -P -m backend.command "$@"

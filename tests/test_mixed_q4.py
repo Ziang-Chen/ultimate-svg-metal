@@ -9,7 +9,7 @@ import mlx.nn as nn
 from mlx.utils import tree_flatten
 from mlx_vlm.models.switch_layers import SwitchLinear
 
-from mixed_q4 import load_mixed_weights
+from backend.mixed_q4 import load_mixed_weights
 
 
 def small_model():

@@ -71,7 +71,7 @@ def sha256(path):
 
 
 def _manifest(precision):
-    lines = Path(__file__).with_name(f"{precision}.sha256").read_text().splitlines()
+    lines = (Path(__file__).with_name("checksums") / f"{precision}.sha256").read_text().splitlines()
     return {name: expected for expected, name in (line.split() for line in lines)}
 
 

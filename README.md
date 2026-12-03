@@ -1,16 +1,18 @@
 # Unlimited-SVG for Apple Silicon
 
-Turn an image into an editable SVG on your Mac. Run **BF16, Q8 or mixed Q4** weights on Metal through the **browser workbench**, **CLI** or **local HTTP service**.
+Generate SVGs on your Mac, then **edit individual layers** in the browser. Click a shape to recolor, move, rotate, stretch or skew it. You can also type the same edit as a command. Generation runs on Metal with **BF16, Q8 or mixed Q4** weights through the **workbench**, **CLI** or **local HTTP service**.
 
 On a 16 GB Apple M5, all three weights decoded fastest on the toy rocket in the benchmarks below. **BF16 110.53 tok/s** · **Q8 141.87 tok/s** · **mixed Q4 155.45 tok/s**.
 
-[Quick start](#run-on-your-mac) · [Workbench](#inside-the-workbench) · [Benchmarks](#model-and-performance) · [CLI](#command-line) · [Credits](#credits-and-license)
+[Quick start](#run-on-your-mac) · [Layer editor](#inside-the-workbench) · [Benchmarks](#model-and-performance) · [CLI](#command-line) · [Credits](#credits-and-license)
 
 ![A strawberry hamster drawn in SVG, with the original image and SVG source alongside](docs/images/strawberry-hamster-replay.gif)
 
+**Generate.** Watch the BF16 model draw the strawberry hamster, with the input, vector preview and SVG source side by side.
+
 ![A Riviera poster drawn layer by layer, then edited into a moonlit harbor with four white sails](docs/images/regatta-draw-and-edit.gif)
 
-The opening replays the Q8 drawing in SVG layer order. The rest shows the editor turning the sun into a crescent, lighting the windows and reshaping the sails. [Full edit recording (MP4)](docs/images/moonlit-regatta-edit.mp4) · [Original PNG](examples/riviera-regatta.png) · [Daylight SVG](examples/riviera-regatta.svg) · [Moonlit SVG](examples/moonlit-regatta.svg)
+**Edit.** The Q8 drawing appears layer by layer. Then the editor turns the sun into a crescent, lights the harbor windows and adds a fourth sail. The text field shows each edit. [Full edit recording (MP4)](docs/images/moonlit-regatta-edit.mp4) · [Original PNG](examples/riviera-regatta.png) · [Daylight SVG](examples/riviera-regatta.svg) · [Moonlit SVG](examples/moonlit-regatta.svg)
 
 ## Run on your Mac
 
@@ -87,4 +89,4 @@ Use `models` to list installed weights and `switch bf16` to change the active mo
 
 ## Credits and license
 
-The model is [Baidu Unlimited-SVG](https://huggingface.co/baidu/Unlimited-SVG/tree/b639846504cd82058351bd2db65da17c4a848b6c). The Mac runtime uses [unlimited-svg-mlx](https://github.com/Anionex/unlimited-svg-mlx) and [Apple MLX](https://github.com/ml-explore/mlx). The streaming preview and GIF exporter are adapted from the [upstream demo](https://unlimited-svg.github.io/demo/). See the [MIT license](LICENSE) and [third-party notices](assets/NOTICE.md).
+The model is [Baidu Unlimited-SVG](https://huggingface.co/baidu/Unlimited-SVG/tree/b639846504cd82058351bd2db65da17c4a848b6c). The Mac runtime uses [unlimited-svg-mlx](https://github.com/Anionex/unlimited-svg-mlx) and [Apple MLX](https://github.com/ml-explore/mlx). The streaming preview and GIF exporter are adapted from the [upstream demo](https://unlimited-svg.github.io/demo/). See the [MIT license](LICENSE) and [third-party notices](frontend/assets/NOTICE.md).

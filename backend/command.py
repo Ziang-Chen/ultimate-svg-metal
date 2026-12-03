@@ -13,9 +13,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import build_opener, ProxyHandler, Request
 
-from checkpoint import VARIANTS, ensure_checkpoint, is_installed
+from backend.checkpoint import VARIANTS, ensure_checkpoint, is_installed
 
-ROOT = Path(__file__).resolve().parent
 CACHE = Path.home() / "Library/Caches/unlimited-svg-mac"
 PREFERENCE = CACHE / "preferred-weight"
 MODEL = "baidu/Unlimited-SVG"
@@ -121,7 +120,7 @@ def serve(key):
     if not is_installed(key):
         ensure_checkpoint(key)
     print(f"Workbench: {service_url()} ({key.upper()}). Press Ctrl-C to stop.", flush=True)
-    os.execv(sys.executable, [sys.executable, str(ROOT / "serve.py"), key])
+    os.execv(sys.executable, [sys.executable, "-m", "backend.serve", key])
 
 
 def show_models(as_json):
@@ -161,7 +160,7 @@ def remote_convert(image, key, state):
 
 
 async def standalone_convert(image, key):
-    from model_service import JobError, ModelService
+    from backend.model_service import JobError, ModelService
     path = ensure_checkpoint(key)
     service = ModelService()
     try:
@@ -230,7 +229,7 @@ def save_conversion(image, output, key):
 
 def main(argv):
     if argv[:1] == ["model-worker"]:
-        from model_service import worker_main
+        from backend.model_service import worker_main
         raise SystemExit(worker_main(*argv[1:]))
     parser = argparse.ArgumentParser(prog="bash Run.command", description=__doc__)
     subs = parser.add_subparsers(dest="action", required=True)

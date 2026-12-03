@@ -14,7 +14,7 @@ from xml.etree.ElementTree import ParseError
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path.home() / "Library/Caches/unlimited-svg-mac"
 MAX_BYTES = 32 * 1024 * 1024
 
@@ -65,7 +65,7 @@ class ModelService:
         if self.process is not None:
             raise RuntimeError("Close the previous model worker before starting another.")
         self.process = await asyncio.create_subprocess_exec(
-            sys.executable, str(ROOT / "command.py"), "model-worker", precision, str(checkpoint),
+            sys.executable, "-m", "backend.command", "model-worker", precision, str(checkpoint), cwd=ROOT,
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, limit=8 * 1024 * 1024,
         )
         try:
@@ -175,7 +175,7 @@ def worker_main(precision, checkpoint):
     with model_slot():
         try:
             import mlx.core as mx
-            from inference import GenerationStopped, load_model, run_generation
+            from backend.inference import GenerationStopped, load_model, run_generation
             model = load_model(checkpoint, precision=precision)
             emit({"ready": mx.device_info()["device_name"]})
         except Exception as exc:
