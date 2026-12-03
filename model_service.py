@@ -1,5 +1,6 @@
 """One Metal process, controlled through the CLI's private stdio protocol."""
 import asyncio
+from contextlib import contextmanager
 import fcntl
 from io import BytesIO
 import json
@@ -16,6 +17,18 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent
 CACHE = Path.home() / "Library/Caches/unlimited-svg-mac"
 MAX_BYTES = 32 * 1024 * 1024
+
+
+@contextmanager
+def model_slot(*, wait=True):
+    """One resident model across the workbench, CLI and benchmarks for this Mac user."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with (CACHE / "worker.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX if wait else fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError("Another model is running. Stop it before starting a benchmark.") from exc
+        yield
 
 
 class JobError(Exception):
@@ -149,9 +162,7 @@ def worker_main(precision, checkpoint):
             os._exit(0)
 
     threading.Thread(target=read_commands, name="model-control", daemon=True).start()
-    CACHE.mkdir(parents=True, exist_ok=True)
-    with (CACHE / "worker.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with model_slot():
         try:
             import mlx.core as mx
             from inference import GenerationStopped, load_model, run_generation

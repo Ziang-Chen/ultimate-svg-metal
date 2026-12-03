@@ -2,14 +2,34 @@
 import asyncio
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from fastapi import HTTPException
 
-from model_service import ModelService
+from model_service import ModelService, model_slot
 from serve import ModelQueue
+
+
+class WorkerSlotTests(unittest.TestCase):
+    def test_benchmark_and_server_share_one_slot(self):
+        with tempfile.TemporaryDirectory() as folder, patch("model_service.CACHE", Path(folder)):
+            probe = [
+                sys.executable, "-c",
+                "import model_service, sys\n"
+                "from pathlib import Path\n"
+                "model_service.CACHE = Path(sys.argv[1])\n"
+                "with model_service.model_slot(wait=False): pass",
+                folder,
+            ]
+            with model_slot():
+                busy = subprocess.run(probe, capture_output=True, text=True)
+                self.assertNotEqual(busy.returncode, 0)
+                self.assertIn("Another model is running", busy.stderr)
+            subprocess.run(probe, check=True)
 
 
 # This lightweight command implements the worker's wire protocol, including cancellation.

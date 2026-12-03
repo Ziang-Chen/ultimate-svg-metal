@@ -57,7 +57,7 @@ On a 16 GB Apple M5, I used the same input PNG and greedy settings across the th
     <tr>
       <td align="center" valign="top"><a href="examples/toy-rocket.png"><img src="docs/images/benchmark/toy-rocket-input.png" width="176" alt="Toy rocket input"></a><br><strong>Toy rocket</strong></td>
       <td align="center" valign="top"><a href="examples/toy-rocket.svg"><img src="docs/images/benchmark/toy-rocket-output.png" width="176" alt="Toy rocket drawn with BF16"></a><br><strong>110.53 tok/s</strong> · 1,976 tokens<br><sub>TTFT 8.78 s · TPOT 9.05 ms</sub></td>
-      <td align="center" valign="top"><a href="examples/variants/toy-rocket-q8.svg"><img src="docs/images/benchmark/toy-rocket-q8-output.png" width="176" alt="Toy rocket drawn with Q8"></a><br><strong>110.21 tok/s</strong> · 2,006 tokens<br><sub>TTFT 5.40 s · TPOT 9.07 ms</sub></td>
+      <td align="center" valign="top"><a href="examples/variants/toy-rocket-q8.svg"><img src="docs/images/benchmark/toy-rocket-q8-output.png" width="176" alt="Toy rocket drawn with Q8"></a><br><strong>141.87 tok/s</strong> · 2,006 tokens<br><sub>TTFT 2.43 s · TPOT 7.05 ms</sub></td>
       <td align="center" valign="top"><a href="examples/variants/toy-rocket-q4.svg"><img src="docs/images/benchmark/toy-rocket-q4-output.png" width="176" alt="Toy rocket drawn with Q4"></a><br><strong>155.45 tok/s</strong> · 2,069 tokens<br><sub>TTFT 2.29 s · TPOT 6.43 ms</sub></td>
     </tr>
     <tr>
@@ -83,7 +83,29 @@ On a 16 GB Apple M5, I used the same input PNG and greedy settings across the th
 
 Decode speed is measured from the first to the last output token. TTFT is time to first token, including image encoding and prompt prefill. TPOT is the mean time per subsequent output token in milliseconds (1,000 ÷ decode tok/s).
 
-The BF16 baselines for the lighthouse, rocket, penguin, frog and chart come from the original single runs. The rocket, penguin, frog and chart reached **104–111 tok/s**. Q8 and mixed Q4 show medians of three runs for the frog and chart. Each remaining cell reports one run.
+The BF16 baselines for the lighthouse, rocket, penguin, frog and chart come from the original single runs. The rocket, penguin, frog and chart reached **104–111 tok/s**. The Q8 rocket and both quantized versions of the frog and chart show medians of three runs. Each remaining cell reports one run.
+
+### Where Q8 spends time on the rocket
+
+On a 16 GB Apple M5, three full Q8 conversions decoded at **142.83, 141.87 and 134.65 tok/s**. Every run produced the same 2,006-token SVG. The median is **1.28×** the December 2 BF16 run at **110.53 tok/s**. Three new BF16 runs varied from 20.38 to 78.17 tok/s and matched the original 1,976-token BF16 SVG. Each timed run used one resident model, one image, greedy decoding and a fresh image encoding.
+
+I replayed 64 single-token steps at two points in the Q8 drawing. Each stage below includes a Metal synchronization at its end.
+
+| Tokens already drawn | Decoder body | Vocabulary scoring |
+| ---: | ---: | ---: |
+| 256 | 5.88 ms | 1.23 ms |
+| 1,536 | 7.55 ms | 1.32 ms |
+
+At 200 tok/s the budget is **5 ms per token**. The decoder body alone exceeded that budget at both positions. A finer replay spent more time in the feed-forward blocks than in attention, with routed experts taking longer than shared experts. The extra synchronization in the finer replay increases the measured times.
+
+The fastest complete Q8 run in these experiments was **153.53 tok/s** with the stock decoder. Packing Q/K/V and MLP projections averaged 143.81 tok/s against 144.38 for the adjacent stock runs. Compiling the packed MLP averaged 121.01 tok/s. Submitting four steps at a time gave inconsistent gains. A single-model experiment that proposed up to four tokens from earlier in the same drawing reached 86.54 tok/s and changed the SVG. The workbench keeps the stock Q8 decoder. [Per-run measurements and output checks](benchmarks/rocket-m5.yaml)
+
+To reproduce the complete conversions and the Q8 stage profile, stop the workbench and run these commands in order. The benchmark shares the workbench’s single-model lock. Each JSON line reports a measurement or an output check.
+
+```sh
+.venv/bin/python benchmarks/rocket.py bf16 --runs 3
+.venv/bin/python benchmarks/rocket.py q8 --runs 3 --profile
+```
 
 <details>
 <summary>Repeated measurements and output differences</summary>
