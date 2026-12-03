@@ -6,6 +6,8 @@ On a 16 GB Apple M5, all three weights decoded fastest on the toy rocket in the 
 
 [Quick start](#run-on-your-mac) · [Workbench](#inside-the-workbench) · [Benchmarks](#model-and-performance) · [CLI](#command-line) · [Credits](#credits-and-license)
 
+![A strawberry hamster drawn in SVG, with the original image and SVG source alongside](docs/images/strawberry-hamster-replay.gif)
+
 ![A Riviera poster drawn layer by layer, then edited into a moonlit harbor with four white sails](docs/images/regatta-draw-and-edit.gif)
 
 The opening replays the Q8 drawing in SVG layer order. The rest shows the editor turning the sun into a crescent, lighting the windows and reshaping the sails. [Full edit recording (MP4)](docs/images/moonlit-regatta-edit.mp4) · [Original PNG](examples/riviera-regatta.png) · [Daylight SVG](examples/riviera-regatta.svg) · [Moonlit SVG](examples/moonlit-regatta.svg)
