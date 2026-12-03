@@ -41,14 +41,15 @@ I ran each image three times per weight version on a 16 GB Apple M5 using greedy
 | [<img src="docs/images/benchmark/frog-mug-input.png" width="132" alt="Frog in a mug input PNG">](examples/frog-mug.png)<br>Frog in a mug | [<img src="docs/images/benchmark/frog-mug-q8-output.png" width="132" alt="Frog in a mug generated with Q8">](examples/variants/frog-mug-q8.svg) | Q8 | 1,881 | **116.0**<br><sub>102.8–143.5</sub> | 2.8 s | 19.3 s |
 | [<img src="docs/images/benchmark/frog-mug-input.png" width="132" alt="Frog in a mug input PNG">](examples/frog-mug.png)<br>Frog in a mug | [<img src="docs/images/benchmark/frog-mug-q4-output.png" width="132" alt="Frog in a mug generated with Q4">](examples/variants/frog-mug-q4.svg) | Q4 mixed | 1,353 | **139.2**<br><sub>127.7–140.4</sub> | 2.1 s | 11.7 s |
 
+An earlier BF16 run on the same frog reached **109.09 decode tok/s**. It produced the same 1,446 tokens and a byte-identical SVG. In the three-run comparison above, the frog measured 49.5, 93.1 and 70.8 tok/s in run order. The timing records do not establish what caused the variation.
+
 On these inputs Q8 decoded 1.58× as fast as BF16 for the chart and 1.64× for the frog. The fastest complete Q8 run reached 151.6 tok/s. On the frog, mixed Q4 produced 1,353 tokens and finished in 11.7 s, compared with 1,881 tokens and 19.3 s for Q8. All three kept the mug handle and the frog’s expression. On the chart, all three changed the orange square markers to circles, and Q8 moved the title to the left.
 
 The model has 3.34B parameters, about 0.5B active per decoding step. The [original BF16 checkpoint](https://huggingface.co/baidu/Unlimited-SVG/tree/b639846504cd82058351bd2db65da17c4a848b6c) and the [8-bit MLX checkpoint](https://huggingface.co/anionex/Unlimited-SVG-MLX-Q8/tree/2825b70df2c378b2cf2339568e9ed8731ccfa820) share the same source weights. The [mixed Q4 checkpoint](https://huggingface.co/Xylolabs/Unlimited-SVG-MLX-4bit/tree/020c7dc41b7843b4e2b2a7c9ad3ac73e8aca1882) uses 4-bit routed experts, 8-bit attention, shared experts, token embedding and output head, and BF16 vision weights. In the default greedy path, the MLX engine uses a candidate shortlist for the output projection. Set `SVG_SCREENED_HEAD=0` when starting the service to use the full vocabulary projection. [BF16 hashes](bf16.sha256) · [Q8 hashes](q8.sha256) · [Q4 hashes](q4.sha256) · [Pinned dependencies](uv.lock).
 
 On two earlier BF16 comparisons, enabling the shortlist raised decode speed from 78.04 to 101.58 tok/s on a 521-token badge and from 74.95 to 105.19 tok/s on a 154-token icon. Both settings produced byte-identical SVGs for each of those inputs.
 
-<details>
-<summary>More BF16 examples · saved single runs</summary>
+### Earlier BF16 single runs
 
 | Input PNG | Generated SVG | Example | Output tokens | Decode speed |
 | :---: | :---: | --- | ---: | ---: |
@@ -56,8 +57,6 @@ On two earlier BF16 comparisons, enabling the shortlist raised decode speed from
 | [<img src="docs/images/benchmark/frog-mug-input.png" width="132" alt="Frog in a mug PNG">](examples/frog-mug.png) | [<img src="docs/images/benchmark/frog-mug-output.png" width="132" alt="Frog in a mug SVG">](examples/frog-mug.svg) | Frog in a mug | 1,446 | 109.09 tok/s |
 | [<img src="docs/images/benchmark/toy-rocket-input.png" width="132" alt="Toy rocket PNG">](examples/toy-rocket.png) | [<img src="docs/images/benchmark/toy-rocket-output.png" width="132" alt="Toy rocket SVG">](examples/toy-rocket.svg) | Toy rocket | 1,976 | 110.53 tok/s |
 | [<img src="docs/images/benchmark/tangerine-cat-input.png" width="132" alt="Tangerine cat PNG">](assets/tangerine-cat.png) | [<img src="docs/images/benchmark/tangerine-cat-output.png" width="132" alt="Tangerine cat SVG">](assets/tangerine-cat.svg) | Tangerine cat | 1,573 | 67.0 tok/s |
-
-</details>
 
 <details>
 <summary>Earlier BF16 runs on three stickers</summary>
