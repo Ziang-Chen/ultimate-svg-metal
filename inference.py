@@ -5,8 +5,10 @@ decoder. Its copyright and permission notice is in licenses/unlimited-svg-mlx.tx
 """
 
 from contextvars import ContextVar
+import json
 import math
 import os
+from pathlib import Path
 import re
 import time
 from xml.etree.ElementTree import ParseError, fromstring
@@ -14,11 +16,17 @@ from xml.parsers import expat
 
 import mlx.core as mx
 from mlx_vlm.models.cache import KVCache
+from mlx_vlm.models.deepseekocr import Model, ModelConfig
+from mlx_vlm.models.deepseekocr.language import DeepseekV2MoE
 from mlx_vlm.sample_utils import make_sampler
+from tokenizers import Tokenizer
 from tokenizers.decoders import DecodeStream
 from unlimited_svg_mlx import UnlimitedSVG
-from unlimited_svg_mlx.archive import GenerationArchive
-from unlimited_svg_mlx.model import GlobalAttention, load_canvas, sam
+from unlimited_svg_mlx.archive import GenerationArchive, default_archive_dir
+from unlimited_svg_mlx.head import GreedyHead
+from unlimited_svg_mlx.model import GlobalAttention, OfficialMoE, load_canvas, sam
+
+from mixed_q4 import load_mixed_weights
 
 
 class GenerationStopped(Exception):
@@ -81,9 +89,47 @@ class ProfiledSVG(UnlimitedSVG):
         return embeddings
 
 
+class MixedQ4SVG(ProfiledSVG):
+    """Use the pinned decoder and preprocessing with the mixed Q4 tensor layout."""
+
+    def __init__(self, folder, screened_head):
+        if not mx.metal.is_available():
+            raise RuntimeError("Unlimited-SVG requires an Apple Silicon Mac with Metal.")
+        folder = Path(folder)
+        settings = json.loads((folder / "config.json").read_text())
+        config = ModelConfig.from_dict(settings)
+        config.vision_config.layer_norm_eps = 1e-5
+        self.model = Model(config)
+        load_mixed_weights(self.model, folder, settings["quantization"])
+        self.model.eval()
+        self.greedy_head = GreedyHead(self.model.language_model.lm_head, quantized=True) if screened_head else None
+        for block in self.model.sam_model.blocks:
+            if block.window_size == 0:
+                block.attn.__class__ = CancellableAttention
+        for layer in self.model.layers:
+            if isinstance(layer.mlp, DeepseekV2MoE):
+                layer.mlp.__class__ = OfficialMoE
+                layer.mlp.gate.weight = layer.mlp.gate.weight.astype(mx.float32)
+        mx.eval(self.model.parameters())
+
+        self.tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
+        image_id = self.tokenizer.token_to_id("<image>")
+        self.eos = self.tokenizer.token_to_id("<｜end▁of▁sentence｜>")
+        if image_id != 128815 or self.eos != 1:
+            raise ValueError("Unexpected special tokens in the Q4 checkpoint.")
+        suffix = self.tokenizer.encode(" SVG:", add_special_tokens=False).ids
+        self.ids = [0] + [image_id] * (32 * 33 + 1) + suffix
+        self.input_ids = mx.array([self.ids])
+        self.archive_dir = default_archive_dir()
+        self.last_saved_path = self.cached_key = self.cached_embeds = None
+        mx.clear_cache()
+
+
 def load_model(checkpoint, precision="bf16"):
-    model = ProfiledSVG(precision=precision, model_dir=checkpoint,
-                        screened_head=os.environ.get("SVG_SCREENED_HEAD", "1") == "1")
+    screened_head = os.environ.get("SVG_SCREENED_HEAD", "1") == "1"
+    if precision == "q4":
+        return MixedQ4SVG(checkpoint, screened_head)
+    model = ProfiledSVG(precision=precision, model_dir=checkpoint, screened_head=screened_head)
     for block in model.model.sam_model.blocks:
         if isinstance(block.attn, GlobalAttention):
             block.attn.__class__ = CancellableAttention

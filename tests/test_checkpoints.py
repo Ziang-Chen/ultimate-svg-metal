@@ -7,6 +7,17 @@ from unittest.mock import patch
 import checkpoint
 
 
+class CheckpointCatalog(unittest.TestCase):
+    def test_every_pinned_file_has_a_size_and_digest(self):
+        for key, variant in checkpoint.VARIANTS.items():
+            with self.subTest(precision=key):
+                manifest = checkpoint._manifest(key)
+                self.assertEqual(variant.sizes.keys(), manifest.keys())
+                for name, digest in manifest.items():
+                    self.assertGreater(variant.sizes[name], 0)
+                    self.assertRegex(digest, r"^[a-f0-9]{64}$")
+
+
 class Checkpoints(unittest.TestCase):
     def setUp(self):
         cache = Path(self.enterContext(tempfile.TemporaryDirectory()))

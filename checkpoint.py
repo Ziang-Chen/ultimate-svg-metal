@@ -16,8 +16,8 @@ class Variant:
     label: str
     repo: str
     revision: str
-    mirror_repo: str
-    mirror_revision: str
+    mirror_repo: str | None
+    mirror_revision: str | None
     sizes: dict[str, int]
 
 
@@ -37,6 +37,12 @@ VARIANTS = {
          "model-00003-of-00007.safetensors": 574811110, "model-00004-of-00007.safetensors": 574811151,
          "model-00005-of-00007.safetensors": 589257814, "model-00006-of-00007.safetensors": 598327666,
          "model-00007-of-00007.safetensors": 75652395},
+    ),
+    "q4": Variant(
+        "Q4", "Xylolabs/Unlimited-SVG-MLX-4bit", "020c7dc41b7843b4e2b2a7c9ad3ac73e8aca1882",
+        None, None,
+        {"LICENSE": 1060, "NOTICE": 682, "config.json": 40648, "tokenizer.json": 10350376,
+         "model.safetensors.index.json": 72461, "model.safetensors": 2710778485},
     ),
 }
 
@@ -164,10 +170,12 @@ def ensure_checkpoint(precision="bf16"):
     cache = checkpoint_path(precision)
     cache.mkdir(parents=True, exist_ok=True)
     manifest = _manifest(precision)
-    sources = [
-        (f"https://modelscope.cn/models/{variant.mirror_repo}/resolve/{variant.mirror_revision}", ["--noproxy", "*"]),
-        (f"https://huggingface.co/{variant.repo}/resolve/{variant.revision}", []),
-    ]
+    sources = [(f"https://huggingface.co/{variant.repo}/resolve/{variant.revision}", [])]
+    if variant.mirror_repo:
+        sources.insert(0, (f"https://modelscope.cn/models/{variant.mirror_repo}/resolve/{variant.mirror_revision}",
+                           ["--noproxy", "*"]))
+    else:
+        sources.append((f"https://hf-mirror.com/{variant.repo}/resolve/{variant.revision}", ["--noproxy", "*"]))
     with (cache / ".download.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         previous = _previously_verified(cache)

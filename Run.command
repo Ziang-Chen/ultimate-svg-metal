@@ -5,10 +5,10 @@ project="$(cd "$(dirname "$0")" && pwd)"
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     cat <<'HELP'
 Usage: bash Run.command [command]
-  install [bf16|q8|all ...]              Choose and download weights
+  install [bf16|q8|q4|all ...]           Choose and download weights
   models [--json]                        List installed and active weights
-  serve [--weights bf16|q8]              Start the local workbench (default)
-  switch bf16|q8                         Switch the running model
+  serve [--weights bf16|q8|q4]           Start the local workbench (default)
+  switch bf16|q8|q4                      Switch the running model
   convert INPUT [OUTPUT] [--weights ID]  Convert an image to SVG
   INPUT [OUTPUT]                         Shorthand for convert
 HELP
