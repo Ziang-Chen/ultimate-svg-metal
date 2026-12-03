@@ -18,9 +18,9 @@ To add another version later, run `bash Run.command install` and select the weig
 
 ## Inside the workbench
 
-![Live Q8 performance curves showing CPU and GPU utilization, unified memory in use, decode rate and cumulative tokens](docs/images/frog-mug-q8-telemetry.png)
+![Complete Mac workbench with the frog input and generated SVG side by side, the job queue and both performance dashboards](docs/images/frog-mug-q8-workbench.jpg)
 
-This is the live dashboard while Q8 drew the frog. At the captured sample it was generating 131.9 tok/s. The completed run averaged 126.5 tok/s across 1,881 output tokens. [Open the full workbench with the original image, SVG and charts](docs/images/frog-mug-q8-workbench.jpg).
+Q8 drew the frog in 20.2 seconds on a 16 GB Apple M5, averaging 126.5 decode tok/s across 1,881 output tokens.
 
 The hamster replay at the top is a saved BF16 run on a 16 GB Apple M5. Greedy decoding missed the hamster’s pink cheeks. Setting **Temperature** to **0.25** kept both cheeks, the leaf bow and the strawberry seeds. That run produced 3,431 tokens at 78.04 tok/s and took 66.8 seconds including image processing. [Workbench screenshot](docs/images/strawberry-hamster-workbench.jpg) · [Original PNG](examples/strawberry-hamster.png) · [Generated SVG](examples/strawberry-hamster.svg) · [Pixel difference ×4](docs/images/strawberry-hamster-difference.png).
 
